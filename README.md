@@ -88,3 +88,9 @@ A camada `motion.js` respeita a preferência do sistema por movimento reduzido. 
 ## Pular um treino de pernas
 
 Nos treinos Lower A e Lower B, o botão **Pular leg day** marca o dia como pulado e oferece a opção **Desfazer e retomar treino**. A marcação é salva no dispositivo e incluída nos backups. Cargas, séries e notas já registradas são preservadas; um dia pulado não soma XP de conclusão nem entra na contagem de treinos concluídos.
+
+## Reposição no fim de semana
+
+Em **Treinos**, selecione **Sábado** ou **Domingo** em **Repor no fim de semana**. Os treinos não concluídos daquela semana aparecem como cartas, com o dia original, grupo muscular e quantidade de exercícios. Toque em uma carta e depois em **Confirmar reposição**. É possível reservar um treino por dia; uma carta já reservada não aparece no outro dia.
+
+O treino escolhido abre no dia da reposição e usa os mesmos exercícios, com novas séries para registrar. Os registros do dia original são preservados, e a conclusão e os 80 XP ficam na data em que a reposição foi feita. Agendamentos futuros liberam os campos no dia escolhido. Antes de começar a registrar, use **Trocar carta** para cancelar a reserva e escolher outra. As reposições ficam salvas no dispositivo e acompanham o backup JSON.
