@@ -84,3 +84,7 @@ A prancha usa a demonstração da versão com peso, identificada por uma nota; o
 A navegação tem transições suaves e entrada dos cards em sequência. Abrir um exercício, concluir uma série, registrar refeições e finalizar um treino oferecem feedback visual. Janelas e avisos têm animações breves, e o modo escuro muda suavemente.
 
 A camada `motion.js` respeita a preferência do sistema por movimento reduzido. As ações e o salvamento dos registros acontecem imediatamente, sem aguardar a conclusão dos efeitos. O arquivo também faz parte do cache offline do PWA.
+
+## Pular um treino de pernas
+
+Nos treinos Lower A e Lower B, o botão **Pular leg day** marca o dia como pulado e oferece a opção **Desfazer e retomar treino**. A marcação é salva no dispositivo e incluída nos backups. Cargas, séries e notas já registradas são preservadas; um dia pulado não soma XP de conclusão nem entra na contagem de treinos concluídos.

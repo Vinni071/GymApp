@@ -97,3 +97,7 @@
 .exercise-heading{align-items:center}
 .exercise-heading .small-muted{display:block;margin-top:3px}
 .collapse-exercises{flex-shrink:0;white-space:nowrap}
+
+.leg-day-actions{display:flex;justify-content:flex-end;margin:-6px 0 18px}
+.skipped-leg-day{margin-bottom:20px}
+.cal-item .dot.skipped{background:var(--orange)}
