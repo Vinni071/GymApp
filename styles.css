@@ -99,8 +99,11 @@
 .collapse-exercises{flex-shrink:0;white-space:nowrap}
 
 .leg-day-actions{display:flex;justify-content:flex-end;margin:-6px 0 18px}
+.leg-day-actions{align-items:center;gap:10px;flex-wrap:wrap}
+.legacy-leg-actions{display:flex;gap:9px;flex-wrap:wrap}
 .skipped-leg-day{margin-bottom:20px}
 .cal-item .dot.skipped{background:var(--orange)}
+.cal-item .dot.replaced{background:var(--blue)}
 
 /* Weekend makeup sessions: choose a workout as a playing card. */
 .weekend-links{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;margin-top:16px;border-top:1px solid var(--stroke);font-size:11px;color:var(--muted)}

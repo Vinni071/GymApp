@@ -87,7 +87,7 @@ A camada `motion.js` respeita a preferência do sistema por movimento reduzido. 
 
 ## Pular um treino de pernas
 
-Nos treinos Lower A e Lower B, o botão **Pular leg day** marca o dia como pulado e oferece a opção **Desfazer e retomar treino**. A marcação é salva no dispositivo e incluída nos backups. Cargas, séries e notas já registradas são preservadas; um dia pulado não soma XP de conclusão nem entra na contagem de treinos concluídos.
+Nos treinos Lower A e Lower B, o botão **Pular leg day** troca o treino daquele dia por **Upper A**, com exercícios, GIFs e registro de séries disponíveis imediatamente. A troca vale apenas para a data selecionada e também funciona em reposições de pernas no fim de semana. Séries e notas de pernas e upper são guardadas separadamente; **Desfazer troca e voltar ao leg day** restaura os registros de pernas, e uma nova troca recupera os registros de upper. Após concluir, reabra o treino antes de desfazer a troca. Trocar o treino não dá XP; concluir o treino ativo rende os mesmos 80 XP do dia. A escolha aparece no Início, no calendário e nas cartas de reposição, persiste no dispositivo e acompanha o backup JSON. Dias marcados como pulados em versões anteriores oferecem as opções de treinar upper ou retomar pernas.
 
 ## Reposição no fim de semana
 
