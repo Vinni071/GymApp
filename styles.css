@@ -299,3 +299,51 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .custom-exercise{flex-direction:column;align-items:stretch}
 }
 @media(max-width:360px){.plan-order{display:none}}
+/* Liquid glass tab bar (mobile). Translucent material, glass lens, shrink on scroll. */
+@media(max-width:700px){
+:root .mobile-nav{
+  --glass:rgba(255,255,255,.42);--glass-edge:rgba(255,255,255,.75);--glass-ink:#3c3c43b8;--glass-active:#1d1d1f;
+  --lens:rgba(255,255,255,.62);--lens-hi:rgba(255,255,255,.95);
+  padding:6px;gap:0;border-radius:34px;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 55%),var(--glass);
+  border:1px solid var(--glass-edge);
+  -webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.04);backdrop-filter:blur(20px) saturate(1.9) brightness(1.04);
+  box-shadow:0 12px 32px -10px rgba(0,0,0,.28),0 2px 6px -2px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35);
+  transform:translateX(-50%);transform-origin:50% 100%;
+  transition:transform 480ms cubic-bezier(.32,1.3,.5,1),width 480ms cubic-bezier(.32,1.3,.5,1),box-shadow 300ms;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:visible
+}
+:root[data-theme="dark"] .mobile-nav{
+  --glass:rgba(28,28,32,.48);--glass-edge:rgba(255,255,255,.14);--glass-ink:#ebebf599;--glass-active:#fff;
+  --lens:rgba(255,255,255,.13);--lens-hi:rgba(255,255,255,.32);
+  box-shadow:0 14px 36px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 1px rgba(255,255,255,.05)
+}
+.mobile-nav.has-lens button{z-index:1;color:var(--glass-ink);background:transparent!important;transition:color 220ms,transform 260ms cubic-bezier(.32,1.45,.5,1)}
+.mobile-nav.has-lens button.active{color:var(--glass-active)}
+.mobile-nav.has-lens button.active svg{color:var(--accent);transform:scale(1.08)}
+.mobile-nav.has-lens button svg{transition:transform 260ms cubic-bezier(.32,1.45,.5,1),color 220ms}
+.mobile-nav.has-lens button span{transition:opacity 220ms,transform 260ms}
+.mobile-nav.has-lens .nav-glide{display:none}
+.nav-lens{position:absolute;top:6px;bottom:6px;z-index:0;border-radius:28px;pointer-events:none;
+  background:radial-gradient(120% 90% at 30% 0%,var(--lens-hi),transparent 55%),var(--lens);
+  box-shadow:inset 0 1px 0 var(--lens-hi),inset 0 -1px 2px rgba(0,0,0,.06),0 3px 10px -2px rgba(0,0,0,.14);
+  -webkit-backdrop-filter:blur(3px) saturate(2.2);backdrop-filter:blur(3px) saturate(2.2);
+  transition:transform 320ms cubic-bezier(.32,1.45,.5,1),box-shadow 320ms,background-color 320ms}
+.nav-lens:after{content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 46%,transparent 58%);opacity:.0;transition:opacity 320ms}
+/* Dragging lifts the lens: bigger, clearer, with a moving sheen. */
+.mobile-nav.is-dragging .nav-lens{transform:scale(1.16,1.22);box-shadow:inset 0 1px 0 var(--lens-hi),0 10px 24px -6px rgba(0,0,0,.3);--lens:rgba(255,255,255,.22)}
+.mobile-nav.is-dragging .nav-lens:after{opacity:1}
+.mobile-nav.is-dragging button.is-hovered{color:var(--glass-active)}
+.mobile-nav.is-dragging button.is-hovered svg{transform:scale(1.18);color:var(--accent)}
+:root[data-theme="dark"] .mobile-nav.is-dragging .nav-lens{--lens:rgba(255,255,255,.08)}
+/* Scrolling down shrinks the bar; labels fade and icons recentre. */
+body.nav-compact .mobile-nav{transform:translateX(-50%) translateY(8px) scale(.86);box-shadow:0 8px 22px -10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.6)}
+body.nav-compact .mobile-nav.has-lens button span{opacity:0;transform:translateY(4px)}
+body.nav-compact .mobile-nav.has-lens button svg{transform:translateY(5px)}
+body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px) scale(1.08)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+@media(max-width:700px){:root .mobile-nav{--glass:rgba(250,250,250,.96)}:root[data-theme="dark"] .mobile-nav{--glass:rgba(24,24,28,.97)}}
+}
+@media(prefers-reduced-motion:reduce){body.nav-compact .mobile-nav{transform:translateX(-50%)}body.nav-compact .mobile-nav.has-lens button span{opacity:1;transform:none}body.nav-compact .mobile-nav.has-lens button svg{transform:none}}

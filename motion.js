@@ -26,7 +26,7 @@
 
   // Remember where the active navigation item was, so the highlight can glide to the new one.
   function navRects() {
-    return Array.from(document.querySelectorAll('.side-nav, .mobile-nav'), nav => {
+    return Array.from(document.querySelectorAll('.side-nav'), nav => {
       const active = nav.querySelector('[aria-current="page"]');
       return active ? active.getBoundingClientRect() : null;
     });
@@ -48,7 +48,8 @@
   }
 
   function glideNav(previous) {
-    document.querySelectorAll('.side-nav, .mobile-nav').forEach((nav, index) => {
+    // The mobile bar has its own liquid lens (liquid-nav.js).
+    document.querySelectorAll('.side-nav').forEach((nav, index) => {
       const from = previous[index];
       const active = nav.querySelector('[aria-current="page"]');
       if (!from || !active || !from.width) return;
