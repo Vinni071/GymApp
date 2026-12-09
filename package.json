@@ -1,0 +1,9 @@
+{
+  "name": "projeto85",
+  "private": true,
+  "description": "PWA de treino e alimentação. Sem dependências; os scripts usam apenas o Node.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:sw": "node scripts/build-sw.mjs"
+  }
+}

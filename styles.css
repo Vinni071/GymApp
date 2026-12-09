@@ -194,3 +194,53 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .theme-swapping *,.theme-swapping *:before,.theme-swapping *:after{transition:none!important}
 @media(prefers-reduced-motion:reduce){.toast:after{display:none}.nav-glide{display:none}}
+/* Rest timer: floating pill above the mobile nav, outside the re-rendered app. */
+.rest-timer{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;border-radius:40px;background:#111113f2;color:#fff;border:1px solid #2a2a2e;box-shadow:0 14px 38px -10px #000a;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);width:max-content;max-width:calc(100vw - 32px)}
+.rest-ring{width:44px;height:44px;transform:rotate(-90deg);flex-shrink:0}
+.rest-ring circle{fill:none;stroke-width:4}
+.rest-ring-track{stroke:#ffffff1f}
+.rest-ring-fill{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 250ms linear}
+.rest-copy{display:grid;line-height:1.2;min-width:0}
+.rest-label{font-size:10px;color:#b9b9c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.rest-time{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.rest-actions{display:flex;gap:5px}
+.rest-btn{border:0;border-radius:30px;background:#ffffff17;color:#fff;font-size:11px;font-weight:650;padding:9px 11px;transition:background-color 160ms,transform 160ms}
+.rest-btn:hover{background:#ffffff2a}
+.rest-btn:active{transform:scale(.94)}
+.rest-skip{background:var(--accent);color:#1a1205}
+.rest-skip:hover{background:#ffa449}
+.rest-timer.ending .rest-time{color:var(--accent);animation:rest-pulse 1s ease-in-out infinite}
+@keyframes rest-pulse{50%{opacity:.55}}
+@media(max-width:700px){.rest-timer{bottom:calc(92px + env(safe-area-inset-bottom,0px))}body.has-rest-timer .toasts{bottom:170px}}
+/* Previous session and progression suggestion inside each exercise. */
+.progress-hint{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;margin:-4px 0 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--stroke)}
+.progress-hint b{display:block;font-size:12px;font-weight:650;line-height:1.35}
+.progress-hint span:not(.hint-ico){display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.5}
+.hint-ico{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--panel);color:var(--muted);flex-shrink:0}
+.progress-hint.increase{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.progress-hint.increase .hint-ico{color:var(--accent)}
+.progress-hint.increase b{color:var(--accent-text)}
+.progress-hint.decrease .hint-ico{color:var(--blue)}
+.pr-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:20px;background:var(--accent-soft);color:var(--accent-text);font-weight:650;font-size:9px}
+.set-table.is-pr .set-label{color:var(--accent-text);font-weight:650}
+.set-table.is-pr .set-label:after{content:' 🏆'}
+/* Strength progress chart. */
+.strength-select{margin:2px 0 14px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px;cursor:pointer}
+.strength-chart{height:auto;aspect-ratio:440/190;display:block}
+.chart circle{transform-box:fill-box;transform-origin:center}
+.strength-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.strength-stats>div{padding:11px;border-radius:14px;background:var(--panel2);border:1px solid var(--stroke);min-width:0}
+.strength-stats span,.strength-stats small{display:block;font-size:10px;color:var(--muted)}
+.strength-stats b{display:block;font-size:15px;font-weight:650;letter-spacing:-.3px;margin:3px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strength-stats b.up{color:#3a8a5c}
+[data-theme="dark"] .strength-stats b.up{color:#8fd1a8}
+/* Backup reminder. */
+.backup-notice{display:flex;align-items:center;gap:13px;padding:14px 16px;margin:0 0 22px;border-radius:18px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.backup-notice b{display:block;font-size:12px;color:var(--accent-text)}
+.backup-notice>div:nth-child(2){flex:1;min-width:0}
+.backup-notice>div:nth-child(2) span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+.backup-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--panel);color:var(--accent);flex-shrink:0}
+.backup-actions{display:flex;gap:7px;flex-shrink:0}
+.backup-when{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:-2px 0 14px}
+@media(max-width:600px){.backup-notice{flex-wrap:wrap}.backup-actions{width:100%}.backup-actions .btn{flex:1}.strength-stats{gap:6px}.strength-stats>div{padding:9px}.strength-stats b{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.rest-timer.ending .rest-time{animation:none}}

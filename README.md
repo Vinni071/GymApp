@@ -37,6 +37,20 @@ python3 -m http.server 8000
 
 Depois abra `http://localhost:8000/`. Service workers funcionam em `localhost` ou em HTTPS.
 
+### Testes e cache offline
+
+A lógica de treino (sugestões de carga, recordes, histórico, lembrete de backup e migração dos dados) fica em `lib/training.js` e tem testes com o executor nativo do Node, sem dependências:
+
+```bash
+npm test
+```
+
+Depois de alterar ou adicionar arquivos, regenere a lista de cache do service worker. O nome do cache é um hash do conteúdo, então quem já instalou o app recebe a nova versão:
+
+```bash
+npm run build:sw
+```
+
 ## Privacidade
 
 - Os registros pessoais são mantidos no `localStorage` do navegador, **não são enviados ao repositório nem ao GitHub Pages**.

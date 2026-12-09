@@ -106,18 +106,22 @@
   }
 
   function drawChart(root) {
-    const line = root.querySelector('.chart polyline');
-    if (line && typeof line.getTotalLength === 'function') {
-      const length = line.getTotalLength();
-      if (length > 0) play(line, [
-        { strokeDasharray: `${length}`, strokeDashoffset: `${length}` },
-        { strokeDasharray: `${length}`, strokeDashoffset: '0' }
-      ], { duration: 1100, easing: 'cubic-bezier(.65, 0, .35, 1)' });
-    }
-    play(root.querySelector('.chart polygon'), [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 300, fill: 'backwards' });
-    root.querySelectorAll('.chart circle').forEach((dot, index, all) => {
-      play(dot, [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1)' }], {
-        duration: 360, delay: 250 + index / Math.max(1, all.length) * 800, easing: spring, fill: 'backwards'
+    if (!root || !allowed()) return;
+    const charts = root.matches?.('.chart') ? [root] : root.querySelectorAll('.chart');
+    charts.forEach(chart => {
+      const line = chart.querySelector('polyline');
+      if (line && typeof line.getTotalLength === 'function') {
+        const length = line.getTotalLength();
+        if (length > 0) play(line, [
+          { strokeDasharray: `${length}`, strokeDashoffset: `${length}` },
+          { strokeDasharray: `${length}`, strokeDashoffset: '0' }
+        ], { duration: 1100, easing: 'cubic-bezier(.65, 0, .35, 1)' });
+      }
+      play(chart.querySelector('polygon'), [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 300, fill: 'backwards' });
+      chart.querySelectorAll('circle').forEach((dot, index, all) => {
+        play(dot, [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1)' }], {
+          duration: 360, delay: 250 + index / Math.max(1, all.length) * 800, easing: spring, fill: 'backwards'
+        });
       });
     });
   }
@@ -291,5 +295,5 @@
     element.setAttribute('data-motion-user-toggle', 'true');
   });
 
-  window.GymMotion = { allowed, capture, rendered, details, success, celebrate, dismiss, themeSwap };
+  window.GymMotion = { allowed, capture, rendered, details, success, celebrate, dismiss, themeSwap, drawChart };
 })();
