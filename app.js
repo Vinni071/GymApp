@@ -182,7 +182,7 @@ function toggleTheme(){
    button.innerHTML=icon(dark?'sun':'moon',17);
  });
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-toggle-theme]'))toggleTheme()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-toggle-theme]'))GymMotion.themeSwap(toggleTheme,e)});
 document.addEventListener('toggle',e=>{let el=e.target;if(!el.matches?.('details[data-exercise]'))return;if(el.open){ui.openExercises.add(el.dataset.exercise);GymMotion.details(el)}else ui.openExercises.delete(el.dataset.exercise)},true);
 document.addEventListener('click',e=>{let t=e.target.closest('button');if(!t)return;
  if(t.dataset.makeupCard){const target=t.dataset.makeupTarget,source=t.dataset.makeupCard;if(!makeupCandidates(target).some(c=>c.date===source))return;ui.makeupChoice={target,source};render();document.querySelector(`[data-makeup-card="${source}"]`)?.focus({preventScroll:true});return}
