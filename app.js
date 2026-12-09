@@ -73,6 +73,7 @@ function render(){
  <footer class="disclaimer"><div class="media-credit">Animações: <a href="https://gymvisual.com/" target="_blank" rel="noopener noreferrer">© Gym visual — https://gymvisual.com/</a> · <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener noreferrer">Exercises Dataset</a></div>Plano orientativo. Metas e valores nutricionais são estimativas e podem ser ajustados com acompanhamento profissional. Seus registros ficam salvos neste navegador; exporte um backup no Perfil.</footer></main>
  <nav class="mobile-nav" aria-label="Navegação principal">${NAV.map(([id,n,ic])=>`<button class="${ui.screen===id?'active':''}" data-nav="${id}" aria-label="${n}" ${ui.screen===id?'aria-current="page"':''}>${icon(ic,21)}<span>${id==='profile'?'Perfil':n}</span></button>`).join('')}</nav></div>`;
  GymMotion.rendered(motion);
+ LiquidNav.mount();
  WorkoutTools.keepAwake(ui.screen==='workouts'&&ui.workoutDate===dateKey()&&workoutIndexForDate(ui.workoutDate)>=0&&!db.workouts[ui.workoutDate]?.finished&&!db.workouts[ui.workoutDate]?.skipped&&!makeupForSource(ui.workoutDate));
 }
 function donut(pct,big,small){return `<div class="hero-visual"><svg class="donut" viewBox="0 0 120 120" aria-label="${Math.round(pct)}% da meta inicial de peso"><circle class="track" cx="60" cy="60" r="50"/><circle class="progress" cx="60" cy="60" r="50" style="stroke-dashoffset:${314.16-(percent(pct,100)/100*314.16)}"/></svg><div class="donut-center"><div class="donut-number">${big}</div><span class="donut-unit">${small}</span></div></div>`}
