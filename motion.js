@@ -21,7 +21,7 @@
 
   function key(ui) {
     return [ui.screen, ui.screen === 'workouts' ? ui.workoutDate :
-      ui.screen === 'food' ? ui.foodDate : ui.screen === 'home' ? ui.homeDay : ''].join(':');
+      ui.screen === 'food' ? ui.foodDate : ui.screen === 'home' ? ui.homeDay : ui.screen === 'plan' ? ui.planDay : ''].join(':');
   }
 
   // Remember where the active navigation item was, so the highlight can glide to the new one.
@@ -138,7 +138,7 @@
           { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }
         ], { duration: 420 });
       const cards = content.querySelectorAll(
-        '.training-banner, .routine-card, .exercise, .meal-card, .stat-card, .achievement, .makeup-card, .mini-section, .daily-checks, .food-summary'
+        '.training-banner, .routine-card, .exercise, .meal-card, .stat-card, .achievement, .makeup-card, .mini-section, .daily-checks, .food-summary, .plan-row'
       );
       Array.from(cards).slice(0, 12).forEach((card, index) => {
         play(card, [
@@ -295,5 +295,30 @@
     element.setAttribute('data-motion-user-toggle', 'true');
   });
 
-  window.GymMotion = { allowed, capture, rendered, details, success, celebrate, dismiss, themeSwap, drawChart };
+  // FLIP: slide re-rendered elements from the positions captured before the change.
+  function flip(before, selector, datasetKey) {
+    if (!allowed() || !before?.size) return;
+    document.querySelectorAll(selector).forEach(element => {
+      const old = before.get(element.dataset[datasetKey]);
+      const now = element.getBoundingClientRect();
+      if (!old) return;
+      const dx = old.left - now.left, dy = old.top - now.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      play(element, [
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: 'translate(0, 0)' }
+      ], { duration: 380, easing: spring });
+    });
+  }
+
+  // Briefly draw attention to something that just appeared.
+  function highlight(element) {
+    play(element, [
+      { boxShadow: `0 0 0 0 rgba(${accent}, .55)`, transform: 'scale(.97)' },
+      { boxShadow: `0 0 0 6px rgba(${accent}, .25)`, transform: 'scale(1.01)', offset: .4 },
+      { boxShadow: `0 0 0 0 rgba(${accent}, 0)`, transform: 'scale(1)' }
+    ], { duration: 900, delay: 150 });
+  }
+
+  window.GymMotion = { allowed, capture, rendered, details, success, celebrate, dismiss, themeSwap, drawChart, flip, highlight };
 })();

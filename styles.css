@@ -244,3 +244,58 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .backup-when{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:-2px 0 14px}
 @media(max-width:600px){.backup-notice{flex-wrap:wrap}.backup-actions{width:100%}.backup-actions .btn{flex:1}.strength-stats{gap:6px}.strength-stats>div{padding:9px}.strength-stats b{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.rest-timer.ending .rest-time{animation:none}}
+/* Training plan editor. */
+.back-link{display:inline-flex;align-items:center;gap:4px;color:var(--muted);margin:-4px 0 10px;font-size:12px}
+.back-link:hover{color:var(--text)}
+.exercise-heading-actions{display:flex;gap:7px;flex-shrink:0}
+.plan-days button{display:grid;gap:1px;line-height:1.25;padding:8px 4px}
+.plan-days button small{font-size:9px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-meta{margin-bottom:22px}
+.plan-meta .profile-grid .field{margin:0}
+.plan-list{display:grid;gap:10px;margin-bottom:14px}
+.plan-row{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--stroke);border-radius:19px;background:var(--panel);box-shadow:var(--shadow);min-width:0}
+.plan-order{position:relative;flex-shrink:0}
+.plan-order .routine-thumb{width:62px;height:62px}
+.plan-index{position:absolute;top:-6px;left:-6px;z-index:1;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--accent);color:#1a1205;font-size:10px;font-weight:750}
+.plan-fields{flex:1;min-width:0;display:grid;gap:8px}
+.plan-ex-name{font-weight:600;padding:9px 11px}
+.plan-numbers{display:grid;grid-template-columns:70px minmax(70px,130px) minmax(84px,150px);gap:7px}
+.plan-numbers label{display:grid;gap:3px;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;min-width:0}
+.plan-numbers .input{padding:8px 9px;font-size:13px;text-transform:none;letter-spacing:0}
+.plan-numbers select.input{appearance:none;cursor:pointer}
+.plan-tools{display:grid;gap:5px;flex-shrink:0}
+.plan-tools .circle-btn{width:30px;height:30px;font-size:14px}
+.plan-tools .circle-btn:disabled{opacity:.3}
+.plan-remove:not(:disabled):hover{color:#c04848;border-color:#e3b4b4}
+.plan-add{margin-bottom:18px}
+.plan-reset{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.plan-reset .btn{flex-shrink:0}
+.thumb-placeholder{display:grid;place-items:center;color:var(--muted);background:var(--panel2)!important;mix-blend-mode:normal!important}
+/* Exercise library modal. */
+.library-search{height:44px;margin:14px 0 10px}
+.library-list{display:grid;gap:6px;max-height:min(46dvh,380px);overflow:auto;margin:0 -4px;padding:2px 4px}
+.library-item{display:flex;align-items:center;gap:11px;width:100%;padding:7px 10px 7px 7px;border:1px solid var(--stroke);border-radius:15px;background:var(--panel);text-align:left;transition:border-color 160ms,background-color 160ms,transform 160ms}
+.library-item .routine-thumb{width:44px;height:44px;border-radius:10px}
+.library-item>span:not(.routine-thumb){flex:1;min-width:0;display:grid}
+.library-item b{font-size:12px;font-weight:600}
+.library-item small{font-size:10px;color:var(--muted)}
+.library-item>svg{color:var(--muted)}
+.library-item:hover{border-color:var(--accent)}
+.library-item:hover>svg{color:var(--accent)}
+.library-item:active{transform:scale(.98)}
+.custom-exercise{display:flex;align-items:flex-end;gap:9px;margin-top:14px;padding-top:6px;border-top:1px solid var(--stroke)}
+.custom-exercise .field{flex:1;margin-bottom:0}
+.custom-exercise .btn{flex-shrink:0;padding:11px 14px}
+[data-theme="dark"] :is(.plan-row,.library-item){background:var(--panel);border-color:var(--stroke)}
+@media(max-width:700px){
+.plan-days button small{display:none}
+.plan-row{padding:10px;gap:10px;align-items:flex-start}
+.plan-order .routine-thumb{width:46px;height:46px}
+.plan-numbers{grid-template-columns:58px minmax(0,1fr) minmax(0,1fr);gap:5px}
+.plan-numbers .input{font-size:14px;padding:8px 6px}
+.plan-tools .circle-btn{width:28px;height:28px}
+.plan-reset{flex-direction:column;align-items:stretch}
+.exercise-heading{flex-wrap:wrap}
+.custom-exercise{flex-direction:column;align-items:stretch}
+}
+@media(max-width:360px){.plan-order{display:none}}

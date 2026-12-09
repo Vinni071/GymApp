@@ -97,3 +97,66 @@ test('migrate upgrades v1 data and rejects unusable input', () => {
   assert.throws(() => L.migrate({ version: 1 }), /Perfil/);
   assert.throws(() => L.migrate('x'), /Formato/);
 });
+
+// ---- Editable plan ----
+const DEFAULTS = [
+  { id: 'upperA', short: 'Upper A', name: 'Upper A', focus: 'Peito', exercises: [['supino-reto', 'Supino reto', 3, '6–10'], ['remada', 'Remada', 3, '8–12'], ['puxada', 'Puxada', 3, '8–12'], ['rosca', 'Rosca', 2, '10–15']] },
+  { id: 'lowerA', short: 'Lower A', name: 'Lower A', focus: 'Pernas', exercises: [['leg-press', 'Leg press', 3, '8–12']] }
+];
+
+test('normalizeReps accepts common formats and rejects nonsense', () => {
+  assert.equal(L.normalizeReps('8-12'), '8–12');
+  assert.equal(L.normalizeReps(' 8 – 12 '), '8–12');
+  assert.equal(L.normalizeReps('8 a 12'), '8–12');
+  assert.equal(L.normalizeReps('10'), '10');
+  assert.equal(L.normalizeReps('10-10'), '10');
+  assert.equal(L.normalizeReps('12-8'), null);
+  assert.equal(L.normalizeReps('0'), null);
+  assert.equal(L.normalizeReps('muitas'), null);
+});
+
+test('normalizePlan returns defaults with explicit rest when nothing is saved', () => {
+  const plan = L.normalizePlan(null, DEFAULTS);
+  assert.equal(plan.length, 2);
+  assert.deepEqual(plan[0].exercises.map(e => e[4]), [150, 150, 150, 90]);
+  assert.notEqual(plan[0].exercises, DEFAULTS[0].exercises, 'returns a copy');
+  assert.equal(L.isCustomPlan(null, DEFAULTS), false);
+});
+
+test('normalizePlan keeps valid edits and repairs invalid parts', () => {
+  const saved = { workouts: [
+    { id: 'hacked', name: '  Peito   forte ', focus: '', exercises: [
+      ['custom-crucifixo', 'Crucifixo', 4, '10-12', 60],
+      ['custom-crucifixo', 'Duplicado', 3, '8–12', 90],
+      ['BAD ID', 'x', 3, '8–12', 90],
+      ['remada', 'Remada', 0, '8–12', 90],
+      ['puxada', 'Puxada', 3, '8–12', 5]
+    ] },
+    { name: 'Pernas', exercises: [] }
+  ] };
+  const plan = L.normalizePlan(saved, DEFAULTS);
+  assert.equal(plan[0].id, 'upperA', 'slot ids stay fixed');
+  assert.equal(plan[0].name, 'Peito forte');
+  assert.equal(plan[0].focus, 'Peito', 'empty focus falls back');
+  assert.deepEqual(plan[0].exercises, [['custom-crucifixo', 'Crucifixo', 4, '10–12', 60], ['puxada', 'Puxada', 3, '8–12', 90]]);
+  assert.deepEqual(plan[1].exercises.map(e => e[0]), ['leg-press'], 'empty workout falls back to defaults');
+  assert.equal(L.isCustomPlan(saved, DEFAULTS), true);
+});
+
+test('normalizePlan caps the number of exercises', () => {
+  const many = Array.from({ length: 30 }, (_, i) => [`ex-${i}`, `Ex ${i}`, 3, '8–12', 90]);
+  const plan = L.normalizePlan({ workouts: [{ exercises: many }] }, DEFAULTS);
+  assert.equal(plan[0].exercises.length, L.PLAN_LIMITS.maxExercises);
+});
+
+test('moveItem swaps neighbours and ignores moves past the edges', () => {
+  assert.deepEqual(L.moveItem(['a', 'b', 'c'], 0, 1), ['b', 'a', 'c']);
+  assert.deepEqual(L.moveItem(['a', 'b', 'c'], 2, -1), ['a', 'c', 'b']);
+  assert.deepEqual(L.moveItem(['a', 'b'], 0, -1), ['a', 'b']);
+});
+
+test('customExerciseId slugs the name and avoids collisions', () => {
+  assert.equal(L.customExerciseId('Remada Cavalinho', new Set()), 'custom-remada-cavalinho');
+  assert.equal(L.customExerciseId('Remada cavalinho', new Set(['custom-remada-cavalinho'])), 'custom-remada-cavalinho-2');
+  assert.equal(L.customExerciseId('!!!', new Set()), 'custom-exercicio');
+});
