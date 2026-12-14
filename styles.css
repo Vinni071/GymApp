@@ -347,3 +347,17 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 @media(max-width:700px){:root .mobile-nav{--glass:rgba(250,250,250,.96)}:root[data-theme="dark"] .mobile-nav{--glass:rgba(24,24,28,.97)}}
 }
 @media(prefers-reduced-motion:reduce){body.nav-compact .mobile-nav{transform:translateX(-50%)}body.nav-compact .mobile-nav.has-lens button span{opacity:1;transform:none}body.nav-compact .mobile-nav.has-lens button svg{transform:none}}
+/* Exercise library: muscle-group chips and grouped list. */
+.library-groups{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 10px;padding:2px 4px 4px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.library-groups::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--stroke2);background:var(--panel);color:var(--muted);border-radius:30px;padding:6px 11px;font-size:11px;font-weight:600;white-space:nowrap;transition:background-color 160ms,color 160ms,border-color 160ms,transform 160ms}
+.chip span{font-size:9px;opacity:.7;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#1a1205}
+.chip:active{transform:scale(.95)}
+.library-heading{position:sticky;top:-2px;z-index:1;padding:8px 4px 4px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);background:var(--panel)}
+.library-heading:first-child{padding-top:2px}
+.library-list{max-height:min(50dvh,420px)}
+[data-theme="dark"] .chip{background:var(--panel2);border-color:var(--stroke2)}
+[data-theme="dark"] .chip.active{background:var(--accent);border-color:var(--accent);color:#1a1205}
+[data-theme="dark"] .library-heading{background:var(--panel)}

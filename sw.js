@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto85-app-1c28490012';
+const CACHE_NAME = 'projeto85-app-1020e8e5cb';
 const OFFLINE_FILES = [
   "./",
   "./app.js",
@@ -71,6 +71,7 @@ const OFFLINE_FILES = [
   "./icon-512-v2.png",
   "./icon-512.png",
   "./index.html",
+  "./lib/exercises.js",
   "./lib/training.js",
   "./liquid-nav.js",
   "./manifest.webmanifest",
@@ -90,5 +91,13 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
     return;
   }
-  event.respondWith(caches.match(event.request).then(hit => hit || fetch(event.request)));
+  // Cache-first; media that was not precached is stored the first time it loads.
+  event.respondWith(caches.match(event.request).then(hit => hit || fetch(event.request).then(response => {
+    if (response.ok && new URL(event.request.url).pathname.includes('/assets/')) {
+      const copy = response.clone();
+      // A separate cache survives app updates (only projeto85-app-* caches are cleared).
+      caches.open('projeto85-media').then(cache => cache.put(event.request, copy));
+    }
+    return response;
+  })));
 });

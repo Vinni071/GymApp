@@ -18,7 +18,12 @@ function walk(dir) {
   });
 }
 
-const files = walk(root).map(full => relative(root, full).split(sep).join('/'));
+// Precache the app shell and the GIFs of the default plan (named literally in app.js).
+// Library GIFs are cached by the service worker the first time they are shown.
+const appSource = readFileSync(join(root, 'app.js'), 'utf8');
+const planGifs = new Set(appSource.match(/assets\/animations\/[0-9]+\.gif/g) || []);
+const files = walk(root).map(full => relative(root, full).split(sep).join('/'))
+  .filter(file => !file.startsWith('assets/animations/') || planGifs.has(file));
 const hash = createHash('sha256');
 for (const file of files) hash.update(file).update(readFileSync(join(root, file)));
 const cacheName = `projeto85-app-${hash.digest('hex').slice(0, 10)}`;

@@ -160,3 +160,34 @@ test('customExerciseId slugs the name and avoids collisions', () => {
   assert.equal(L.customExerciseId('Remada cavalinho', new Set(['custom-remada-cavalinho'])), 'custom-remada-cavalinho-2');
   assert.equal(L.customExerciseId('!!!', new Set()), 'custom-exercicio');
 });
+
+// ---- Exercise library ----
+const LIB = require('../lib/exercises.js');
+
+test('exercise library ids are unique and every entry is a valid plan exercise', () => {
+  const ids = LIB.LIST.map(e => e.id);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate id');
+  assert.ok(LIB.LIST.length >= 150, `only ${LIB.LIST.length} exercises`);
+  LIB.LIST.forEach((e, i) => {
+    assert.ok(L.normalizeExercise([e.id, e.name, 3, e.reps, 90], i), `invalid: ${e.id}`);
+    assert.ok(LIB.GROUPS.includes(e.group));
+    assert.ok(e.equipment);
+  });
+});
+
+test('exercise library flags timed exercises', () => {
+  assert.equal(LIB.isTimed('prancha'), true);
+  assert.equal(LIB.isTimed('supino-reto'), false);
+  assert.equal(LIB.isTimed('nao-existe'), false);
+  assert.equal(LIB.get('leg-press').group, 'Quadríceps');
+});
+
+test('every library GIF is mapped to a known exercise and shipped in assets', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const [id, [datasetId]] of Object.entries(LIB.MEDIA)) {
+    assert.ok(LIB.get(id), `media for unknown exercise ${id}`);
+    const file = path.join(__dirname, '..', 'assets', 'animations', `${datasetId}.gif`);
+    assert.ok(fs.existsSync(file), `missing ${file}`);
+  }
+});
