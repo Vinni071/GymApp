@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto85-app-1020e8e5cb';
+const CACHE_NAME = 'projeto85-app-c9051bc381';
 const OFFLINE_FILES = [
   "./",
   "./app.js",
@@ -100,4 +100,13 @@ self.addEventListener('fetch', event => {
     }
     return response;
   })));
+});
+
+// Tapping the rest notification brings the open app back to the front.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const client = list.find(c => 'focus' in c);
+    return client ? client.focus() : self.clients.openWindow('./');
+  }));
 });

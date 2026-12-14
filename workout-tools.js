@@ -7,6 +7,16 @@
   let wakeLock = null;
   let wantWake = false;
   let audio = null;
+  // The running timer is saved, so closing or reloading the app resumes the countdown.
+  const STORE = 'projeto85_rest';
+  const canNotify = () => 'Notification' in window && 'serviceWorker' in navigator;
+
+  function save() {
+    try {
+      if (timer) localStorage.setItem(STORE, JSON.stringify({ end: timer.end, total: timer.total, label: timer.label }));
+      else localStorage.removeItem(STORE);
+    } catch (_) {}
+  }
 
   function fmt(seconds) {
     const s = Math.max(0, Math.ceil(seconds));
@@ -30,6 +40,7 @@
       <div class="rest-actions">
         <button type="button" class="rest-btn" data-rest-add="-15" aria-label="Menos 15 segundos">−15</button>
         <button type="button" class="rest-btn" data-rest-add="15" aria-label="Mais 15 segundos">+15</button>
+        <button type="button" class="rest-btn rest-notify" data-rest-notify="1" aria-label="Avisar com notificação quando o descanso acabar" title="Avisar com notificação" hidden>🔔</button>
         <button type="button" class="rest-btn rest-skip" data-rest-skip="1" aria-label="Encerrar descanso">Pular</button>
       </div>`;
     document.body.append(host);
@@ -41,6 +52,9 @@
         timer.end = Math.max(Date.now() + 1000, timer.end + delta);
         timer.total = Math.max(timer.total + delta, timer.end - Date.now());
         paint();
+        save();
+      } else if (button.dataset.restNotify) {
+        Notification.requestPermission().finally(paint);
       } else if (button.dataset.restSkip) stop();
     });
     return host;
@@ -54,6 +68,7 @@
     host.querySelector('.rest-ring-fill').setAttribute('stroke-dashoffset',
       String(RING * (1 - Math.max(0, left) / (timer.total / 1000))));
     host.classList.toggle('ending', left <= 10);
+    host.querySelector('.rest-notify').hidden = !canNotify() || Notification.permission !== 'default';
   }
 
   // Short double beep through Web Audio; silently skipped when audio is unavailable.
@@ -73,19 +88,31 @@
     } catch (_) {}
   }
 
+  // With the app in the background the beep is not heard: show a system notification instead.
+  function notify(label) {
+    if (!canNotify() || Notification.permission !== 'granted' || document.visibilityState === 'visible') return;
+    navigator.serviceWorker.ready.then(reg => reg.showNotification('Descanso encerrado', {
+      body: `${label.replace(/^Descanso · /, '')}: hora da próxima série.`,
+      tag: 'rest-timer', renotify: true, icon: 'icon-192-v2.png', badge: 'icon-192-v2.png', vibrate: [220, 120, 220]
+    })).catch(() => {});
+  }
+
   function finish() {
+    const label = timer?.label || 'Descanso';
+    notify(label);
     stop();
     navigator.vibrate?.([220, 120, 220]);
     beep();
     window.dispatchEvent(new CustomEvent('rest-timer-done'));
   }
 
-  function start(seconds, label = 'Descanso') {
+  function start(seconds, label = 'Descanso', end = Date.now() + seconds * 1000) {
     ensureHost();
     // Unlock audio during the user's tap, so the end beep can play later.
     try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch (_) {}
     clearInterval(timer?.tick);
-    timer = { end: Date.now() + seconds * 1000, total: seconds * 1000, label };
+    timer = { end, total: seconds * 1000, label };
+    save();
     timer.tick = setInterval(() => {
       if (!timer) return;
       if (Date.now() >= timer.end) finish(); else paint();
@@ -104,6 +131,7 @@
     if (!timer) return;
     clearInterval(timer.tick);
     timer = null;
+    save();
     if (!host) return;
     const hide = () => { if (!timer) { host.hidden = true; document.body.classList.remove('has-rest-timer'); } };
     const effect = window.GymMotion?.allowed() && host.animate([
@@ -133,6 +161,16 @@
     wantWake = !!active;
     if (wantWake) acquire(); else release();
   }
+
+  // Resume a countdown saved before the app was closed; one that ended meanwhile is dropped.
+  function resume() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) {}
+    const total = Number(saved?.total), end = Number(saved?.end);
+    if (!(total > 0) || !(end > Date.now()) || end - Date.now() > total + 60000) { try { localStorage.removeItem(STORE); } catch (_) {} return; }
+    start(total / 1000, String(saved.label || 'Descanso').slice(0, 80), end);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resume); else resume();
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { acquire(); paint(); }

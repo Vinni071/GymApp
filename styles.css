@@ -361,3 +361,9 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 [data-theme="dark"] .chip{background:var(--panel2);border-color:var(--stroke2)}
 [data-theme="dark"] .chip.active{background:var(--accent);border-color:var(--accent);color:#1a1205}
 [data-theme="dark"] .library-heading{background:var(--panel)}
+/* Per-day exercise swap */
+.swap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:9px 11px;border:1px dashed var(--line);border-radius:12px}
+.swap-row .btn{flex:none;display:inline-flex;align-items:center;gap:6px}
+.swap-row .btn:disabled{opacity:.45;cursor:not-allowed}
+.swap-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:.72em;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.swap-original{margin-bottom:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}

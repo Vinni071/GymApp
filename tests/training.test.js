@@ -191,3 +191,15 @@ test('every library GIF is mapped to a known exercise and shipped in assets', ()
     assert.ok(fs.existsSync(file), `missing ${file}`);
   }
 });
+
+test('applySwaps substitutes for one day and keeps sets and rest of the slot', () => {
+  const plan = [['hack', 'Hack', 3, '8–10', 150], ['stiff', 'Stiff', 3, '8–10', 150], ['leg-press', 'Leg press', 3, '8–12', 150]];
+  const lookup = id => ({ 'agachamento-livre': { name: 'Agachamento livre', reps: '5–8' }, 'leg-press': { name: 'Leg press', reps: '8–12' } })[id] || null;
+  const out = L.applySwaps(plan, { hack: 'agachamento-livre' }, lookup);
+  assert.deepEqual(out[0], ['agachamento-livre', 'Agachamento livre', 3, '5–8', 150, 'hack']);
+  assert.deepEqual(out[1], ['stiff', 'Stiff', 3, '8–10', 150, 'stiff']);
+  assert.deepEqual(L.applySwaps(plan, null, lookup).map(e => e[0]), ['hack', 'stiff', 'leg-press']);
+  // Unknown exercises and duplicates of another slot are ignored.
+  assert.equal(L.applySwaps(plan, { hack: 'nao-existe' }, lookup)[0][0], 'hack');
+  assert.equal(L.applySwaps(plan, { hack: 'leg-press' }, lookup)[0][0], 'hack');
+});
