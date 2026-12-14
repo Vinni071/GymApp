@@ -367,3 +367,6 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 .swap-row .btn:disabled{opacity:.45;cursor:not-allowed}
 .swap-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:.72em;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .swap-original{margin-bottom:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+/* Second "Recolher todos" at the end of the exercise list */
+.collapse-exercises-end{display:flex;justify-content:center;margin-top:12px}
+.collapse-exercises-end svg{transform:rotate(-90deg)}
