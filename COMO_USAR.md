@@ -1,4 +1,4 @@
-# PROJETO 85 — Treino e dieta gamificados
+# GymApp — Treino e dieta gamificados
 
 Aplicativo web feito para seu planejamento inicial de recomposição corporal:
 - Peso inicial: 110 kg; meta pessoal: 85 kg.

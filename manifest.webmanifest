@@ -1,6 +1,6 @@
 {
-  "name": "Projeto 85 — Treino & Dieta",
-  "short_name": "Projeto 85",
+  "name": "GymApp — Treino & Dieta",
+  "short_name": "GymApp",
   "description": "Seu treino, alimentação e evolução em um só lugar.",
   "lang": "pt-BR",
   "start_url": "./index.html",

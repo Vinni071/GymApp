@@ -1,4 +1,4 @@
-# Projeto 85 🟢
+# GymApp 🟢
 
 **PWA de treino e alimentação gamificados, com foco em recomposição corporal.**
 
@@ -61,7 +61,7 @@ npm run build:sw
 ## Estrutura de arquivos
 
 ```text
-Projeto85/
+GymApp/
 ├── index.html              # interface, estilos e lógica
 ├── manifest.webmanifest    # metadados de instalação PWA
 ├── sw.js                   # cache para uso offline
