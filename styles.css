@@ -370,3 +370,6 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 /* Second "Recolher todos" at the end of the exercise list */
 .collapse-exercises-end{display:flex;justify-content:center;margin-top:12px}
 .collapse-exercises-end svg{transform:rotate(-90deg)}
+/* Workout duration */
+.duration-note{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;color:var(--muted)}
+.duration-note b{color:var(--text)}

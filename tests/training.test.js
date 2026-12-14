@@ -203,3 +203,28 @@ test('applySwaps substitutes for one day and keeps sets and rest of the slot', (
   assert.equal(L.applySwaps(plan, { hack: 'nao-existe' }, lookup)[0][0], 'hack');
   assert.equal(L.applySwaps(plan, { hack: 'leg-press' }, lookup)[0][0], 'hack');
 });
+
+test('dayExercises keeps past days frozen and never hides recorded work', () => {
+  const live = { id: 'upperA', name: 'Upper A', exercises: [['supino', 'Supino', 3, '8–10', 150]] };
+  const snap = L.snapshotWorkout({ id: 'upperA', name: 'Upper antigo', exercises: [['remada', 'Remada', 4, '8–12', 120, 'x']] });
+  assert.deepEqual(snap.exercises[0], ['remada', 'Remada', 4, '8–12', 120]);
+  const lookup = id => ({ crucifixo: { name: 'Crucifixo', reps: '12–15', rest: 90 } })[id] || null;
+  const entry = { plan: snap, sets: { remada: [{ done: true }], crucifixo: [{ done: true }, { done: true }], antigo: [{ kg: '10' }] } };
+  const past = L.dayExercises(live, entry, { past: true, lookup });
+  assert.equal(past.name, 'Upper antigo');
+  assert.deepEqual(past.exercises.map(e => e[0]), ['remada', 'crucifixo']);
+  assert.deepEqual(past.exercises[1], ['crucifixo', 'Crucifixo', 2, '12–15', 90, 'crucifixo']);
+  // Today uses the live plan; recorded exercises missing from it are still listed.
+  assert.deepEqual(L.dayExercises(live, entry, { lookup }).exercises.map(e => e[0]), ['supino', 'remada', 'crucifixo']);
+  // A snapshot from another slot (leg day swapped for upper) is ignored.
+  assert.equal(L.dayExercises(live, { plan: { ...snap, id: 'lowerA' } }, { past: true, lookup }).exercises[0][0], 'supino');
+});
+
+test('workoutMinutes measures first set to finish and rejects implausible values', () => {
+  assert.equal(L.workoutMinutes({ startedAt: '2026-12-14T18:00:00Z', completedAt: '2026-12-14T18:52:20Z' }), 52);
+  assert.equal(L.workoutMinutes({ completedAt: '2026-12-14T18:52:00Z' }), null);
+  assert.equal(L.workoutMinutes({ startedAt: '2026-12-14T08:00:00Z', completedAt: '2026-12-14T20:00:00Z' }), null);
+  assert.equal(L.formatDuration(52), '52 min');
+  assert.equal(L.formatDuration(65), '1 h 05 min');
+  assert.equal(L.formatDuration(120), '2 h');
+});
