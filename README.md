@@ -95,7 +95,9 @@ A prancha usa a demonstração da versão com peso, identificada por uma nota; o
 
 ## Animações da interface
 
-A navegação tem transições suaves e entrada dos cards em sequência. Abrir um exercício, concluir uma série, registrar refeições e finalizar um treino oferecem feedback visual. Janelas e avisos têm animações breves, e o modo escuro muda suavemente.
+A navegação acompanha a direção da troca de aba. Nos treinos, um indicador acompanha o dia selecionado e as cartas de reposição entram em sequência. Ao escolher uma carta, ela se eleva e recebe uma marca de seleção.
+
+Ao concluir a última série, uma marca de conclusão aparece no exercício. **Recolher todos** fecha os exercícios em sequência. O registro de refeições, a conclusão do treino e a troca de tema também têm transições curtas.
 
 A camada `motion.js` respeita a preferência do sistema por movimento reduzido. As ações e o salvamento dos registros acontecem imediatamente, sem aguardar a conclusão dos efeitos. O arquivo também faz parte do cache offline do PWA.
 

@@ -1,4 +1,4 @@
-/* Small, optional UI effects. Workout records never depend on animation timing. */
+/* GymApp motion. The DOM and saved records are always the source of truth. */
 (() => {
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const easing = 'cubic-bezier(.22, 1, .36, 1)';
@@ -6,6 +6,10 @@
   const accent = '237, 139, 32';
   let lastKey = null;
   let lastScreen = null;
+  const daySelector = '.day-tabs button.active, .cal-list .current';
+  const bars = '.progressbar > div, .macro .bar > div';
+  const settle = 'cubic-bezier(.2,.92,.28,1.14)';
+  const trail = { duration: 360, fill: 'backwards' };
 
   function allowed() {
     return !preference.matches && typeof Element.prototype.animate === 'function';
@@ -13,7 +17,9 @@
 
   function play(element, frames, options = {}) {
     if (!element || !allowed()) return null;
-    const effect = element.animate(frames, { duration: 320, easing, ...options });
+    let effect;
+    try { effect = element.animate(frames, { duration: 320, easing, ...options }); }
+    catch { return null; } // An unsupported keyframe must not interrupt a save.
     // Detached nodes and rapid navigation can cancel an effect; that is harmless.
     effect.finished.catch(() => {});
     return effect;
@@ -34,17 +40,37 @@
 
   function capture(ui) {
     const nextKey = key(ui);
-    return {
+    const state = {
       key: nextKey,
       entering: lastKey !== nextKey,
       pageChanged: lastScreen !== ui.screen,
       firstPaint: lastScreen === null,
       screen: ui.screen,
-      nav: lastScreen !== ui.screen ? navRects() : [],
-      bars: lastKey === nextKey ? Array.from(document.querySelectorAll(
-        '.screen-content .progressbar > div, .screen-content .macro .bar > div'
-      ), bar => bar.style.width || '0%') : []
+      nav: [], bars: [], direction: 0
     };
+    if (!allowed() || state.firstPaint) return state;
+    if (state.pageChanged) {
+      state.nav = navRects();
+      const tabs = Array.from(document.querySelectorAll('.side-nav [data-nav]'), el => el.dataset.nav);
+      state.direction = Math.sign(tabs.indexOf(ui.screen) - tabs.indexOf(lastScreen));
+      if (ui.screen === 'plan' || lastScreen === 'plan') state.direction = ui.screen === 'plan' ? 1 : -1;
+    } else if (state.entering) {
+      state.direction = nextKey > lastKey ? 1 : -1;
+      state.day = dayPosition(document.querySelector(daySelector));
+    } else {
+      const content = document.querySelector('.screen-content');
+      if (!content) return state;
+      state.bars = Array.from(content.querySelectorAll(bars), bar => bar.style.width || '0%');
+      if (ui.screen === 'workouts') {
+        state.workout = content.querySelector('.workout-hero')?.dataset.workoutId;
+        state.picker = !!content.querySelector('.makeup-picker');
+        state.card = content.querySelector('.makeup-card.selected')?.dataset.makeupCard;
+        if (state.card && !ui.makeupChoice) {
+          state.emblem = content.querySelector('.makeup-card.selected .card-emblem')?.getBoundingClientRect();
+        }
+      }
+    }
+    return state;
   }
 
   function glideNav(previous) {
@@ -96,7 +122,7 @@
         const duration = 760, start = performance.now();
         const step = now => {
           if (!node.isConnected) return;
-          const t = Math.min(1, (now - start) / duration);
+          const t = allowed() ? Math.max(0, Math.min(1, (now - start) / duration)) : 1;
           const eased = 1 - Math.pow(1 - t, 3);
           node.textContent = t < 1 ? format(target * eased) : final;
           if (t < 1) requestAnimationFrame(step);
@@ -127,39 +153,162 @@
     });
   }
 
+  // The date marker travels in the rail's own coordinate space, even if the
+  // new workout is shorter and the browser corrects the page scroll position.
+  function dayPosition(button) {
+    if (!button) return null;
+    const rail = button.parentElement.getBoundingClientRect();
+    const rect = button.getBoundingClientRect();
+    return { x: rect.left - rail.left + rect.width / 2, width: rect.width };
+  }
+
+  function slideDay(content, previous) {
+    const active = content.querySelector(daySelector);
+    const to = dayPosition(active);
+    if (!to || !previous) return;
+    const distance = previous.x - to.x;
+    play(active, [
+      { transform: 'scale(.91)' }, { transform: 'scale(1.04)', offset: .58 }, { transform: 'scale(1)' }
+    ], { duration: 310 });
+    if (Math.abs(distance) < 1) return;
+    const marker = document.createElement('i');
+    marker.className = 'day-trail';
+    marker.setAttribute('aria-hidden', 'true');
+    marker.style.left = to.x + 'px';
+    active.parentElement.append(marker);
+    const effect = play(marker, [
+      { transform: `translateX(${distance}px) scaleX(.75)`, opacity: 0 },
+      { transform: `translateX(${distance * .46}px) scaleX(${Math.min(4, 1 + Math.abs(distance) / 75)})`, opacity: 1, offset: .38 },
+      { transform: 'translateX(0) scaleX(1)', opacity: 1, offset: .76 },
+      { transform: 'translateX(0) scaleX(.4)', opacity: 0 }
+    ], { duration: 480, easing: 'cubic-bezier(.4,0,.18,1)' });
+    if (effect) effect.finished.then(() => marker.remove(), () => marker.remove());
+    else marker.remove();
+  }
+
+  function enterList(elements, direction = 0, delay = 0) {
+    Array.from(elements).slice(0, 12).forEach((el, index) => {
+      const from = direction ? `translateX(${direction * 18}px)` : 'translateY(14px)';
+      play(el, [
+        { opacity: 0, transform: from + ' scale(.985)' },
+        { opacity: 1, transform: 'none' }
+      ], { ...trail, delay: delay + Math.min(index * 34, 210) });
+    });
+  }
+
+  function dealCards(content) {
+    const cards = Array.from(content.querySelectorAll('.makeup-card'));
+    if (!cards.length) return;
+    const center = cards.reduce((sum, el) => sum + el.offsetLeft, 0) / cards.length;
+    cards.forEach((card, i) => {
+      const shift = Math.max(-56, Math.min(56, (center - card.offsetLeft) * .33));
+      const tilt = shift ? shift / 8 : i % 2 ? 4 : -4;
+      play(card, [
+        { opacity: 0, transform: `translate(${shift}px, 24px) rotate(${tilt}deg) scale(.9)` },
+        { opacity: 1, transform: 'translate(0, -3px) rotate(0) scale(1.01)', offset: .78 },
+        { opacity: 1, transform: card.classList.contains('selected') ? 'translateY(-4px)' : 'none' }
+      ], { ...trail, duration: 430, delay: 45 * i, easing: 'cubic-bezier(.18,.8,.3,1)' });
+    });
+  }
+
+  function selectCard(content, previous) {
+    const choice = content.querySelector('.makeup-card.selected');
+    if (!choice || choice.dataset.makeupCard === previous) return;
+    const old = Array.from(content.querySelectorAll('.makeup-card')).find(el => el.dataset.makeupCard === previous);
+    play(old, [{ translate: '0 -5px' }, { translate: '0 0' }], { duration: 230 });
+    play(choice, [
+      { translate: '0 5px', scale: '.97', rotate: '-1.8deg' },
+      { translate: '0 -4px', scale: '1.018', rotate: '.6deg', offset: .6 },
+      { translate: '0 0', scale: '1', rotate: '0deg' }
+    ], { duration: 390 });
+    play(choice.querySelector('.card-check'), [
+      { transform: 'scale(.5) rotate(-60deg)' }, { transform: 'scale(1) rotate(0)' }
+    ], { ...trail, delay: 50, easing: spring });
+    play(choice.querySelector('.card-emblem'), [
+      { transform: 'rotate(-25deg)' }, { transform: 'rotate(8deg) scale(1.13)', offset: .48 },
+      { transform: 'rotate(-25deg)' }
+    ], { duration: 490 });
+    enterList(content.querySelectorAll('.makeup-confirm [role="status"]'));
+    play(content.querySelector('[data-confirm-makeup]'), [
+      { transform: 'scale(.96)' }, { transform: 'scale(1)' }
+    ], { duration: 310, easing: settle });
+  }
+
+  // Land the chosen card's emblem on the workout, without duplicating controls.
+  function arriveAtWorkout(hero, from) {
+    const badge = hero.querySelector('.workout-emblem');
+    const box = hero.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) {
+      hero.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    if (!badge || !from || from.bottom < 0 || from.top > innerHeight) return;
+    const to = badge.getBoundingClientRect();
+    const dx = (from.left + from.right - to.left - to.right) / 2;
+    const dy = (from.top + from.bottom - to.top - to.bottom) / 2;
+    play(badge, [
+      { transform: `translate(${dx}px,${dy}px) rotate(-25deg) scale(1.8)` },
+      { transform: 'translate(0,0) rotate(6deg) scale(1.07)', offset: .8 },
+      { transform: 'none' }
+    ], { duration: 480, easing: 'cubic-bezier(.24,.78,.22,1)' });
+  }
+
   function rendered(state) {
     lastKey = state.key;
     lastScreen = state.screen;
     if (!allowed()) return;
     if (state.pageChanged && !state.firstPaint) glideNav(state.nav);
     const content = document.querySelector('.screen-content');
-    if (state.entering && content) {
-      if (state.pageChanged) play(content, [
-          { opacity: 0, transform: 'translateY(14px)', filter: 'blur(3px)' },
-          { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }
-        ], { duration: 420 });
-      const cards = content.querySelectorAll(
-        '.training-banner, .routine-card, .exercise, .meal-card, .stat-card, .achievement, .makeup-card, .mini-section, .daily-checks, .food-summary, .plan-row'
-      );
-      Array.from(cards).slice(0, 12).forEach((card, index) => {
-        play(card, [
-          { opacity: 0, transform: 'translateY(16px) scale(.985)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
-        ], { duration: 460, delay: Math.min(index * 40, 280), fill: 'backwards' });
-      });
-      if (state.pageChanged) {
-        play(content.querySelector('.training-banner > img'), [
-          { transform: 'scale(1.12)' }, { transform: 'scale(1)' }
-        ], { duration: 1600, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-        countUp(content);
-        drawChart(content);
+    if (!content) return;
+    const hero = content.querySelector('.workout-hero');
+    const replaced = !state.entering && hero && (state.picker || hero.dataset.workoutId !== state.workout);
+    const returningToDeck = !state.entering && !state.picker && content.querySelector('.makeup-picker');
+    if (state.pageChanged) {
+      const from = state.firstPaint ? 'translateY(10px)' : `translateX(${state.direction * 16}px)`;
+      play(content, [{ opacity: .25, transform: from }, { opacity: 1, transform: 'none' }], { duration: 300 });
+      enterList(content.querySelectorAll(
+        '.routine-card, .exercise, .meal-card, .stat-card, .achievement, .mini-section, .daily-checks, .food-summary, .plan-row'
+      ));
+      const banner = content.querySelector('.training-banner');
+      if (banner) {
+        play(banner.querySelector('img'), [{ transform: 'scale(1.09)' }, { transform: 'scale(1)' }],
+          { duration: 1250, easing: 'cubic-bezier(.16,1,.3,1)' });
+        enterList(banner.querySelectorAll('.banner-copy > *, .banner-badge'), 0, 45);
       }
+      countUp(content);
+      drawChart(content);
+    } else if (state.entering) {
+      slideDay(content, state.day);
+      const targets = {
+        home: '.routine-label, .routine-list .routine-card',
+        workouts: '.workout-hero, .exercise, .weekend-rest',
+        food: '.weekbar > div, .food-summary, .meal-card',
+        plan: '.plan-meta, .plan-row'
+      };
+      if (targets[state.screen]) enterList(content.querySelectorAll(targets[state.screen]), state.direction);
+    } else if (replaced) {
+      // Keep the calendar anchored when the routine changes in place.
+      if (state.picker) arriveAtWorkout(hero, state.emblem);
+      const direction = content.querySelector('.upper-replacement') || state.picker ? 1 : -1;
+      enterList(content.querySelectorAll('.workout-hero h2, .workout-hero .small-muted, .makeup-notice, .leg-day-actions'), direction);
+      enterList(content.querySelectorAll('.exercise:not([hidden])'), direction, 65);
+      play(hero, [
+        { backgroundColor: 'var(--accent-soft)' }, { backgroundColor: getComputedStyle(hero).backgroundColor }
+      ], { duration: 610 });
     }
-    document.querySelectorAll('.screen-content .progressbar > div, .screen-content .macro .bar > div')
-      .forEach((bar, index) => {
-        const from = state.bars[index] || '0%', to = bar.style.width || '0%';
-        if (from !== to) play(bar, [{ width: from }, { width: to }], { duration: 720, delay: state.entering ? 160 : 0, fill: 'backwards' });
+    if (state.entering || returningToDeck) dealCards(content);
+    else if (state.picker) selectCard(content, state.card);
+
+    content.querySelectorAll(bars).forEach((bar, index) => {
+      const from = replaced ? '0%' : state.bars[index] || '0%';
+      const to = bar.style.width || '0%';
+      if (from === to) return;
+      // Both frames use the same layout width; only the fill scales each frame.
+      const frame = width => ({ width: '100%', transformOrigin: 'left center', transform: `scaleX(${parseFloat(width) / 100})` });
+      play(bar, [frame(from), frame(to)], {
+        duration: state.entering ? 610 : 380, delay: state.entering ? 100 : 0, fill: 'backwards'
       });
+    });
   }
 
   // Exercise cards grow open and fold shut instead of jumping.
@@ -179,22 +328,59 @@
     ], { duration: 340, delay: 60, fill: 'backwards' });
   }
 
-  function collapse(element) {
+  function collapse(element, delay = 0) {
+    if (element.dataset.motionClosing) return;
+    if (!allowed() || element.hidden) { element.open = false; return; }
     const summary = element.querySelector('summary');
     const body = element.querySelector('.ex-body');
     element.dataset.motionClosing = 'true';
     const borders = element.offsetHeight - element.clientHeight;
-    play(body, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+    const fade = play(body, [{ opacity: 1 }, { opacity: 0 }], { duration: 145, delay, fill: 'forwards' });
     const effect = play(element, [
       { height: `${element.offsetHeight}px` },
       { height: `${summary.offsetHeight - 1 + borders}px` }
-    ], { duration: 280, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    ], { duration: 260, delay, easing: 'cubic-bezier(.4, 0, .2, 1)' });
     const done = () => {
       delete element.dataset.motionClosing;
       element.open = false;
-      body?.getAnimations().forEach(effect => effect.cancel());
+      fade?.cancel();
     };
     if (effect) effect.finished.catch(() => {}).then(done); else done();
+  }
+
+  function collapseAll(fromEnd) {
+    const cards = Array.from(document.querySelectorAll('details.exercise[open]'));
+    if (fromEnd) cards.reverse();
+    cards.forEach((card, i) => collapse(card, Math.min(i * 22, 88)));
+    if (fromEnd) document.querySelector('.exercise-heading')?.scrollIntoView({
+      behavior: allowed() ? 'smooth' : 'auto', block: 'start'
+    });
+  }
+
+  function setFeedback(box) {
+    if (!box || !allowed()) return;
+    const row = box.closest('.set-table');
+    const card = box.closest('.exercise');
+    const done = card?.querySelector('.exercise-complete');
+    const tint = `rgba(${accent}, ${done ? .23 : .15})`;
+    play(row, [
+      { backgroundColor: tint, transform: 'scale(.988)' },
+      { backgroundColor: 'transparent', transform: 'scale(1)' }
+    ], { duration: 480 });
+    play(document.querySelector('.workout-hero > .pill:last-child'), [
+      { transform: 'scale(.92)' }, { transform: 'scale(1)' }
+    ], { duration: 360, easing: spring });
+    if (!done) return;
+    play(done, [
+      { transform: 'scale(.45)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }
+    ], { ...trail, easing: spring, delay: 60 });
+    play(done.querySelector('path'), [
+      { strokeDashoffset: 24 }, { strokeDashoffset: 0 }
+    ], { ...trail, delay: 145, duration: 320 });
+    play(card, [
+      { borderColor: 'var(--accent)', boxShadow: `0 0 0 3px ${tint}` },
+      { borderColor: 'var(--stroke)', boxShadow: '0 0 0 0 transparent' }
+    ], { duration: 760 });
   }
 
   function success(element) {
@@ -280,7 +466,10 @@
   // Stop in-flight effects immediately if the user changes the OS preference.
   preference.addEventListener?.('change', event => {
     if (!event.matches) return;
-    document.getAnimations?.().forEach(effect => effect.finish());
+    document.getAnimations?.().forEach(effect => {
+      // The rest timer's infinite pulse cannot be finished.
+      try { effect.finish(); } catch { effect.cancel(); }
+    });
   });
 
   document.addEventListener('click', event => {
@@ -321,5 +510,5 @@
     ], { duration: 900, delay: 150 });
   }
 
-  window.GymMotion = { allowed, capture, rendered, details, success, celebrate, dismiss, themeSwap, drawChart, flip, highlight };
+  window.GymMotion = { allowed, capture, rendered, details, collapseAll, setFeedback, success, celebrate, dismiss, themeSwap, drawChart, flip, highlight };
 })();

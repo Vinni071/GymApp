@@ -373,3 +373,31 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 /* Workout duration */
 .duration-note{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;color:var(--muted)}
 .duration-note b{color:var(--text)}
+
+/* Motion accents follow interaction state. All content is usable at rest. */
+.day-tabs,.cal-list{position:relative}
+.day-trail{position:absolute;bottom:-4px;z-index:1;width:18px;height:3px;margin-left:-9px;
+  border-radius:4px;background:var(--accent);pointer-events:none;box-shadow:0 0 9px #ed8b2044}
+.workout-emblem,.exercise-complete{display:inline-grid;place-items:center;vertical-align:middle;
+  border-radius:50%;background:var(--accent);color:#211406;pointer-events:none}
+.workout-emblem{position:relative;z-index:2;width:22px;height:22px;margin:-3px 1px -3px -5px}
+.exercise-complete{width:17px;height:17px;margin:-2px 0 0 6px}
+.set-table:not(.set-header){border-radius:12px}
+.exercise[data-motion-closing] .ex-expand{transform:rotate(0)}
+.makeup-card{isolation:isolate;overflow:hidden}
+.makeup-card.selected .card-emblem{color:var(--accent-text);background:var(--accent-soft)}
+@media(prefers-reduced-motion:no-preference){
+  .makeup-card.selected:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(110deg,transparent 29%,rgba(255,188,97,.17) 48%,transparent 66%);
+    animation:card-glint 560ms cubic-bezier(.25,.65,.3,1) both}
+  .makeup-card:active:not(:disabled){scale:.975}
+  .workout-hero,.makeup-card,.cal-item,.rest-btn{transition:scale 160ms cubic-bezier(.22,1,.36,1),transform 200ms,border-color 200ms,box-shadow 200ms,background-color 200ms}
+  .cal-item:active,.rest-btn:active{scale:.92}
+  .workout-emblem{transform-origin:center}
+  .modal .field,.modal .library-item:nth-child(-n+6){animation:field-arrive 310ms 55ms cubic-bezier(.2,.85,.25,1) backwards}
+  .modal .field:nth-child(2),.modal .library-item:nth-child(3){animation-delay:85ms}
+  .modal .field:nth-child(n+3),.modal .library-item:nth-child(n+4):nth-child(-n+6){animation-delay:115ms}
+}
+@keyframes card-glint{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+@keyframes field-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.day-trail{display:none}}
