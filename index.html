@@ -19,11 +19,39 @@
       document.documentElement.dataset.theme = theme;
       document.documentElement.style.colorScheme = theme;
       document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111214' : '#fafafa';
+      // The splash plays once per app launch, not on every reload.
+      try {
+        if (!sessionStorage.getItem('projeto85-splash')) {
+          sessionStorage.setItem('projeto85-splash', '1');
+          document.documentElement.classList.add('show-splash');
+        }
+      } catch (_) {}
     })();
   </script>
   <link rel="stylesheet" href="styles.css"/>
 </head>
 <body>
+<!-- Splash: the logo's swoosh draws itself, then the logo lands. CSS alone hides it, so it can never block the app. -->
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash-art">
+    <svg viewBox="0 0 369 248">
+      <defs><mask id="splash-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="369" height="248">
+        <path class="splash-path" pathLength="100" d="M45 200C130 230 250 150 310 100C350 65 365 25 325 18C300 12 270 18 235 34" fill="none" stroke="#fff" stroke-width="80"/>
+      </mask></defs>
+      <image href="assets/splash-swoosh.webp" width="369" height="248" mask="url(#splash-mask)"/>
+      <image class="splash-logo" href="assets/splash-logo.webp" width="369" height="248"/>
+    </svg>
+    <div class="splash-shadow"></div>
+  </div>
+</div>
+<script>
+  (() => {
+    const splash = document.getElementById('splash');
+    if (!document.documentElement.classList.contains('show-splash')) { splash.remove(); return; }
+    splash.addEventListener('animationend', event => { if (event.target === splash) splash.remove(); });
+    splash.addEventListener('click', () => splash.remove());
+  })();
+</script>
 <div id="app"></div>
 <div id="modal-root"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>

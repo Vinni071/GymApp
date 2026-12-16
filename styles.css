@@ -401,3 +401,19 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 @keyframes card-glint{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
 @keyframes field-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.day-trail{display:none}}
+/* Splash screen (light artwork in both themes) */
+.splash{display:none}
+.show-splash .splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at 50% 46%,#fdfdfd 0,#f6f6f6 45%,#f0f0f0 80%);animation:splash-out .35s ease-in 1.65s forwards}
+.splash-art{width:min(68vw,340px)}
+.splash-art svg{display:block;width:100%;overflow:visible}
+.splash-path{stroke-dasharray:100 200;stroke-dashoffset:100;animation:splash-draw .75s cubic-bezier(.5,0,.2,1) .1s forwards}
+.splash-logo{opacity:0;transform-origin:50% 50%;transform-box:fill-box;animation:splash-land .45s cubic-bezier(.22,1,.36,1) .7s forwards}
+.splash-shadow{height:16px;margin-top:26px;background:radial-gradient(closest-side,rgba(0,0,0,.28),transparent);animation:splash-shadow .9s ease-out .1s backwards}
+@keyframes splash-draw{to{stroke-dashoffset:0}}
+@keyframes splash-land{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
+@keyframes splash-shadow{from{opacity:0;transform:scaleX(.4)}}
+@keyframes splash-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+.show-splash .splash{animation:splash-out .01s linear .8s forwards!important}
+.splash-path,.splash-logo,.splash-shadow{animation:none!important}
+.splash-path{stroke-dashoffset:0}.splash-logo{opacity:1}}
