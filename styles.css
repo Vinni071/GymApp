@@ -417,3 +417,6 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 .show-splash .splash{animation:splash-out .01s linear .8s forwards!important}
 .splash-path,.splash-logo,.splash-shadow{animation:none!important}
 .splash-path{stroke-dashoffset:0}.splash-logo{opacity:1}}
+/* Offline download panel */
+.offline-status{margin:12px 0 8px;font-size:13px;font-weight:600}
+[data-offline-download][hidden]{display:none}

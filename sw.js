@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto85-app-1f5ee4eada';
+const CACHE_NAME = 'projeto85-app-d50337b276';
 const OFFLINE_FILES = [
   "./",
   "./app.js",
@@ -78,11 +78,13 @@ const OFFLINE_FILES = [
   "./liquid-nav.js",
   "./manifest.webmanifest",
   "./motion.js",
+  "./offline.js",
   "./styles.css",
   "./workout-tools.js"
 ];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(OFFLINE_FILES)).then(() => self.skipWaiting()));
+  // 'reload' skips the HTTP cache, so a new version never mixes in stale files.
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(OFFLINE_FILES.map(file => new Request(file, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('projeto85-app-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
@@ -90,7 +92,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+    // Open the app from the saved copy right away, even on a weak signal; a new version is
+    // downloaded in the background by the service worker update and used on the next launch.
+    const path = new URL(event.request.url).pathname, home = new URL('./', self.location).pathname;
+    event.respondWith(path === home || path === `${home}index.html`
+      ? caches.match('./index.html').then(hit => hit || fetch(event.request))
+      : fetch(event.request).catch(() => caches.match('./index.html')));
     return;
   }
   // Cache-first; media that was not precached is stored the first time it loads.

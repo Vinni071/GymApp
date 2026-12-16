@@ -51,6 +51,8 @@ Depois de alterar ou adicionar arquivos, regenere a lista de cache do service wo
 npm run build:sw
 ```
 
+O app abre sempre pela cópia salva no aparelho e baixa a versão nova em segundo plano; ela passa a valer na abertura seguinte. Em **Meu perfil → Uso offline**, o botão **Baixar tudo para offline** salva as animações da biblioteca que não vêm na instalação (`offline.js`).
+
 ## Privacidade
 
 - Os registros pessoais são mantidos no `localStorage` do navegador, **não são enviados ao repositório nem ao GitHub Pages**.
