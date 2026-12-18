@@ -34,14 +34,57 @@
     ], { duration: 560, easing: spring });
   }
 
-  // Refraction, as in the hiredigital liquid-glass generator: an SVG displacement map
+  // Refraction, as in the hiredigital liquid-glass generator: an SVG displacement filter
   // bends what is behind the bar near its rim, with a slight per-channel colour fringe.
   // Only Chromium renders url() filters inside backdrop-filter; elsewhere the bar keeps
   // its frosted glass. The map must match the bar's size, so it is rebuilt when that changes.
   const canRefract = !!navigator.userAgentData?.brands?.some(b => /Chromium/.test(b.brand)) && CSS.supports('backdrop-filter', 'url(#a)');
   let mapKey = '';
 
+  // The map goes to feImage as a 1x PNG drawn once on a canvas. Chromium sends feImage's
+  // picture again with every frame in which the backdrop changes (scrolling, GIFs behind
+  // the bar): an SVG map was re-rasterized, blurs and blend included, on each of those
+  // frames, while a bitmap is only copied. The canvas draws the same shapes as svgMap(),
+  // and Chromium rasterizes the SVG at 1x too, so the bar looks the same.
   function displacementMap(w, h, r, bezel) {
+    try {
+      const layer = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        // A CPU canvas, like the SVG raster; it also spares a GPU context for a tiny bitmap.
+        return [canvas, canvas.getContext('2d', { willReadFrequently: true })];
+      };
+      const [map, ctx] = layer(), [rim, rx] = layer();
+      if (typeof ctx?.roundRect !== 'function' || !('filter' in ctx)) return svgMap(w, h, r, bezel);
+      const gradient = (x2, y2, color) => {
+        const fill = rx.createLinearGradient(0, 0, x2, y2);
+        fill.addColorStop(0, color);
+        fill.addColorStop(1, '#000');
+        return fill;
+      };
+      rx.fillStyle = '#000080';
+      rx.fillRect(0, 0, w, h);
+      rx.globalCompositeOperation = 'screen';
+      rx.fillStyle = gradient(w, 0, '#f00');
+      rx.fillRect(0, 0, w, h);
+      rx.fillStyle = gradient(0, h, '#0f0');
+      rx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, w, h);
+      ctx.filter = 'blur(2px)';
+      ctx.drawImage(rim, 0, 0);
+      ctx.filter = `blur(${Math.round(bezel * .6)}px)`;
+      ctx.beginPath();
+      ctx.roundRect(bezel, bezel, w - 2 * bezel, h - 2 * bezel, Math.max(0, r - bezel));
+      ctx.fill();
+      return map.toDataURL('image/png');
+    } catch (_) {
+      return svgMap(w, h, r, bezel);
+    }
+  }
+
+  function svgMap(w, h, r, bezel) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">`
       + '<defs><linearGradient id="x" x1="0" x2="1"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient>'
       + '<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></linearGradient></defs>'

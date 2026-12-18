@@ -29,12 +29,14 @@ function fromKey(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d
 function addDays(s,n){let d=fromKey(s);d.setDate(d.getDate()+n);return dateKey(d)}
 function dayIndex(s){let d=fromKey(s).getDay();return d===0?-1:d-1}
 function monday(s){return addDays(s,-((fromKey(s).getDay()+6)%7))}
-function fmtDate(s,extra={}){return fromKey(s).toLocaleDateString('pt-BR',extra)}
+// toLocale*String with options builds a new Intl formatter on every call; renders format hundreds of values, so formatters are reused.
+const DATE_FORMATS=new Map(),NUMBER_FORMATS=new Map();
+function fmtDate(s,extra={}){const key=JSON.stringify(extra);let f=DATE_FORMATS.get(key);if(!f)DATE_FORMATS.set(key,f=new Intl.DateTimeFormat('pt-BR',extra));return f.format(fromKey(s))}
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function num(x){return Number(String(x).replace(',','.'))}
 function between(n,a,b){return Math.max(a,Math.min(b,n))}
 function percent(n,d){return d>0?between(n/d*100,0,100):0}
-function nfmt(n,d=0){return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d})}
+function nfmt(n,d=0){let f=NUMBER_FORMATS.get(d);if(!f)NUMBER_FORMATS.set(d,f=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d}));return f.format(Number(n||0))}
 function initialData(){let today=dateKey(); let deadline=fromKey(today);deadline.setMonth(deadline.getMonth()+8);return {version:GymLogic.CURRENT_VERSION,lastBackupAt:null,backupSnoozeUntil:null,profile:{name:'Atleta',initial:110,target:85,height:175,age:21,calories:2450,protein:180,carbs:275,fats:70,stepsGoal:7000,waterGoal:2000,deadline:dateKey(deadline),start:today},workouts:{},meals:{},extras:{},habits:{},weights:[{date:today,kg:110,waist:null}],createdAt:today}}
 let db,storedRaw=null;
 try{storedRaw=localStorage.getItem(STORE_KEY);db=storedRaw?GymLogic.migrate(JSON.parse(storedRaw)):initialData()}catch(_){
@@ -332,7 +334,7 @@ function strengthChart(points,unit){
  return `<svg class="chart strength-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Evolução da ${unit==='kg'?'carga':'marca'} por sessão"><defs><linearGradient id="strength-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${ticks.map(v=>`<line class="chart-grid" x1="${padX}" y1="${sy(v)}" x2="${w-12}" y2="${sy(v)}"/><text class="chart-axis" x="3" y="${sy(v)+4}">${nfmt(v,unit==='kg'&&max-min<10?1:0)}${unit}</text>`).join('')}${points.length>1?`<polygon points="${sx(0)},${bottom} ${poly} ${sx(points.length-1)},${bottom}" fill="url(#strength-fade)"/><polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:''}${points.map((p,i)=>`<circle class="${p.score===best?'is-best':''}" cx="${sx(i)}" cy="${sy(p.value)}" r="${p.score===best?6.5:5}" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"><title>${fmtDate(p.date)}: ${p.loaded?GymLogic.formatKg(p.kg)+' kg × '+p.reps:p.reps+(unit==='s'?' s':' reps')}</title></circle>`).join('')}<text class="chart-label" x="${padX}" y="${h-8}">${fmtDate(points[0].date,{day:'2-digit',month:'short'})}</text><text class="chart-label" x="${w-15}" y="${h-8}" text-anchor="end">${fmtDate(points.at(-1).date,{day:'2-digit',month:'short'})}</text></svg>`;
 }
 function strengthPanel(){
- const counts=Object.fromEntries(ALL_EXERCISES.map(e=>[e.id,GymLogic.exerciseHistory(db.workouts,e.id).length]));
+ const history=GymLogic.historyByExercise(db.workouts,ALL_EXERCISE_IDS),counts=Object.fromEntries(ALL_EXERCISES.map(e=>[e.id,history.get(e.id)?.length||0]));
  if(!ui.progressExercise||!counts.hasOwnProperty(ui.progressExercise))ui.progressExercise=ALL_EXERCISES.slice().sort((a,b)=>counts[b.id]-counts[a.id])[0].id;
  const ex=ALL_EXERCISES.find(e=>e.id===ui.progressExercise),points=GymLogic.strengthSeries(db.workouts,ex.id);
  const unit=isTimed(ex.id)?'s':points.some(p=>p.loaded)?'kg':'reps';
