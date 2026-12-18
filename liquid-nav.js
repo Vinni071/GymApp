@@ -34,9 +34,56 @@
     ], { duration: 560, easing: spring });
   }
 
+  // Refraction, as in the hiredigital liquid-glass generator: an SVG displacement map
+  // bends what is behind the bar near its rim, with a slight per-channel colour fringe.
+  // Only Chromium renders url() filters inside backdrop-filter; elsewhere the bar keeps
+  // its frosted glass. The map must match the bar's size, so it is rebuilt when that changes.
+  const canRefract = !!navigator.userAgentData?.brands?.some(b => /Chromium/.test(b.brand)) && CSS.supports('backdrop-filter', 'url(#a)');
+  let mapKey = '';
+
+  function displacementMap(w, h, r, bezel) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">`
+      + '<defs><linearGradient id="x" x1="0" x2="1"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient>'
+      + '<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0"/><stop offset="1" stop-color="#000"/></linearGradient></defs>'
+      + `<rect width="${w}" height="${h}" fill="#808080"/>`
+      + `<g filter="blur(2px)"><rect width="${w}" height="${h}" fill="#000080"/>`
+      + `<rect width="${w}" height="${h}" fill="url(#x)" style="mix-blend-mode:screen"/>`
+      + `<rect width="${w}" height="${h}" fill="url(#y)" style="mix-blend-mode:screen"/></g>`
+      + `<rect x="${bezel}" y="${bezel}" width="${w - 2 * bezel}" height="${h - 2 * bezel}" rx="${Math.max(0, r - bezel)}" fill="#808080" filter="blur(${Math.round(bezel * .6)}px)"/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+
+  function refraction(nav) {
+    if (!canRefract) return;
+    nav.classList.add('refract');
+    const w = nav.offsetWidth, h = nav.offsetHeight;
+    if (!w || !h) return;
+    const key = `${w}x${h}`;
+    if (key === mapKey) return;
+    mapKey = key;
+    const r = Math.min(h / 2, parseFloat(getComputedStyle(nav).borderTopLeftRadius) || 0);
+    // A narrow bezel keeps the labels undistorted; only the rim bends the background.
+    const bezel = Math.round(Math.min(12, h * .17)), scale = Math.round(h * .6);
+    const channel = (c, k) => `<feDisplacementMap in="SourceGraphic" in2="map" scale="${scale - 2 * k}" xChannelSelector="R" yChannelSelector="G"/>`
+      + `<feColorMatrix values="${[0, 1, 2].map(row => [0, 1, 2, 3, 4].map(col => +(row === c && col === c)).join(' ')).join('  ')}  0 0 0 1 0" result="c${c}"/>`;
+    let host = document.getElementById('nav-glass-filter');
+    if (!host) {
+      host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      host.id = 'nav-glass-filter';
+      host.setAttribute('aria-hidden', 'true');
+      host.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+      document.body.append(host);
+    }
+    host.innerHTML = `<filter id="nav-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">`
+      + `<feImage href="${displacementMap(w, h, r, bezel)}" x="0" y="0" width="${w}" height="${h}" result="map"/>`
+      + channel(0, 0) + channel(1, 1) + channel(2, 2)
+      + '<feBlend in="c0" in2="c1" mode="screen" result="rg"/><feBlend in="rg" in2="c2" mode="screen"/></filter>';
+  }
+
   function mount() {
     const nav = navEl();
     if (!nav) return;
+    refraction(nav);
     const active = nav.querySelector('[aria-current="page"]');
     const lens = document.createElement('span');
     lens.className = 'nav-lens';
@@ -144,6 +191,7 @@
   // Keep the lens aligned when the viewport changes size.
   window.addEventListener('resize', () => {
     const nav = navEl(), lens = nav?.querySelector('.nav-lens'), active = nav?.querySelector('[aria-current="page"]');
+    if (nav) refraction(nav);
     if (!lens || !active) return;
     last = slot(active);
     lens.hidden = !active.offsetWidth;
