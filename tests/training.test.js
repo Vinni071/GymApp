@@ -66,6 +66,25 @@ test('personal records need an earlier session and a better set', () => {
   assert.equal(L.countPersonalRecords(workouts, ['supino']), 1);
 });
 
+test('historyByExercise matches exerciseHistory and the per-exercise record count', () => {
+  const workouts = {
+    '2026-12-08': { sets: { supino: [set(45, 8)], remada: [set('', '')] } },
+    '2026-12-01': { sets: { supino: [set(40, 10)], remada: [set(30, 12)] } },
+    '2026-12-03': { sets: { remada: [set(32.5, 10, false)] }, legDayRecords: { sets: { 'leg-press': [set(100, 12)], supino: [set(50, 5)] } } },
+    '2026-12-05': { sets: { 'leg-press': [] }, upperDayRecords: { sets: { 'leg-press': [set(110, 10)] } }, finished: true },
+    '2026-12-06': { sets: {}, skipped: true }
+  };
+  const ids = ['supino', 'remada', 'leg-press', 'prancha'];
+  const history = L.historyByExercise(workouts, ids);
+  for (const id of ids) assert.deepEqual(history.get(id) || [], L.exerciseHistory(workouts, id), id);
+  assert.deepEqual([...L.historyByExercise(workouts, ['remada']).keys()], ['remada']);
+  const naive = ids.reduce((count, id) => count + L.exerciseHistory(workouts, id).filter((session, index, all) =>
+    index > 0 && Math.max(...session.sets.map(L.setScore)) > Math.max(...all.slice(0, index).flatMap(s => s.sets.map(L.setScore))) + 1e-9).length, 0);
+  assert.equal(L.countPersonalRecords(workouts, ids), naive);
+  assert.equal(L.formatKg(42.5), '42,5');
+  assert.equal(L.formatKg('1250'), '1.250');
+});
+
 test('strengthSeries reports heaviest load per session', () => {
   const workouts = {
     '2026-12-01': { sets: { remada: [set(30, 12), set(32.5, 8)] } },
