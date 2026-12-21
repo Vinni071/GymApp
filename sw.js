@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto85-app-b0e9e142ac';
+const CACHE_NAME = 'projeto85-app-6af80b61c8';
 const OFFLINE_FILES = [
   "./",
   "./app.js",
@@ -68,12 +68,15 @@ const OFFLINE_FILES = [
   "./assets/splash-swoosh.webp",
   "./assets/training.jpg",
   "./favicon.png",
+  "./food-search.js",
   "./icon-192-v2.png",
   "./icon-192.png",
   "./icon-512-v2.png",
   "./icon-512.png",
   "./index.html",
   "./lib/exercises.js",
+  "./lib/foods.js",
+  "./lib/taco.js",
   "./lib/training.js",
   "./liquid-nav.js",
   "./manifest.webmanifest",

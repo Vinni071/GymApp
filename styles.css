@@ -441,3 +441,20 @@ body.nav-compact .mobile-nav.has-lens button.active svg{transform:translateY(5px
 }
 body.nav-compact .mobile-nav.refract{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 1.5px 1.5px 0 rgba(255,255,255,.6),0 8px 22px -10px rgba(0,0,0,.3)}
 }
+/* Food search in the "Registrar alimento avulso" modal (food-search.js) */
+.food-lookup{margin:4px 0 14px}
+.food-lookup .library-groups{margin-bottom:0}
+.food-lookup .library-search{margin:10px 0 6px;padding-right:6px}
+.food-lookup .library-list{max-height:min(34dvh,300px)}
+.food-lookup .library-list:empty{display:none}
+.food-go,.food-scan{flex:none;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:11px;background:var(--accent);color:#fff}
+.food-go{background:none;color:var(--accent)}
+.food-go[hidden],.food-scan[hidden],.food-scanner[hidden],.food-note[hidden],[data-food-grams][hidden]{display:none}
+.food-scanner{display:grid;gap:8px;margin:4px 0 8px}
+.food-scanner video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:15px;background:#000}
+.food-status{margin:2px 4px 8px;font-size:11px;line-height:1.5}
+.food-status:empty{display:none}
+.food-item.selected{border-color:var(--accent)}
+.food-item.selected>svg{color:var(--accent)}
+.food-note{margin:-4px 0 12px}
+.food-credit{margin-top:12px}
