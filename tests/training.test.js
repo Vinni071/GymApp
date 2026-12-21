@@ -247,3 +247,51 @@ test('workoutMinutes measures first set to finish and rejects implausible values
   assert.equal(L.formatDuration(65), '1 h 05 min');
   assert.equal(L.formatDuration(120), '2 h');
 });
+
+const MENU = [
+  { id: 'almoco', name: 'Almoço', time: '12h', icon: 'utensils', kcal: 710, p: 65, c: 75, f: 18, foods: 'Arroz e feijão' },
+  { id: 'ceia', name: 'Ceia', time: '22h', icon: 'moon', kcal: 475, p: 25, c: 73, f: 9, foods: 'Leite e aveia' }
+];
+
+test('normalizeMenu falls back to the defaults and cleans saved meals', () => {
+  assert.deepEqual(L.normalizeMenu(null, MENU), MENU);
+  assert.deepEqual(L.normalizeMenu([], MENU), MENU);
+  assert.deepEqual(L.normalizeMenu([{ id: 'x', name: '  ' }, 'junk'], MENU), MENU);
+  const menu = L.normalizeMenu([
+    { id: 'cafe', name: '  Café   da manhã ', time: '7h', icon: 'rocket', kcal: '320.4', p: -3, c: 'abc', f: 99999, foods: 'Pão' },
+    { id: 'cafe', name: 'Duplicada' },
+    { id: 'Bad Id', name: 'Inválida' }
+  ], MENU);
+  assert.deepEqual(menu, [{ id: 'cafe', name: 'Café da manhã', time: '7h', icon: 'utensils', kcal: 320, p: 0, c: 0, f: 300, foods: 'Pão' }]);
+  const many = Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, name: `R${i}` }));
+  assert.equal(L.normalizeMenu(many, MENU).length, L.MENU_LIMITS.maxMeals);
+  assert.equal(L.isCustomMenu(null, MENU), false);
+  assert.equal(L.isCustomMenu(MENU, MENU), false);
+  assert.equal(L.isCustomMenu([{ ...MENU[0], kcal: 700 }, MENU[1]], MENU), true);
+});
+
+test('checkedMeals reads stored values and older `true` entries', () => {
+  const edited = [{ ...MENU[0], kcal: 900 }];
+  const day = { almoco: { name: 'Almoço', kcal: 710, p: 65, c: 75, f: 18 }, ceia: true, sumiu: true, jantar: false };
+  assert.deepEqual(L.checkedMeals(day, edited, MENU), [
+    { id: 'almoco', name: 'Almoço', kcal: 710, p: 65, c: 75, f: 18 },
+    { id: 'ceia', name: 'Ceia', kcal: 475, p: 25, c: 73, f: 9 }
+  ]);
+  assert.deepEqual(L.checkedMeals({ almoco: true }, edited, MENU)[0].kcal, 900);
+  assert.deepEqual(L.checkedMeals(null, MENU, MENU), []);
+});
+
+test('freezeMeals keeps past totals when the menu changes', () => {
+  const days = { '2026-12-01': { almoco: true, ceia: false }, '2026-12-02': { ceia: { name: 'Ceia', kcal: 400, p: 20, c: 60, f: 8 } } };
+  const frozen = L.freezeMeals(days, MENU, MENU);
+  assert.deepEqual(frozen['2026-12-01'], { almoco: { name: 'Almoço', kcal: 710, p: 65, c: 75, f: 18 }, ceia: false });
+  assert.deepEqual(frozen['2026-12-02'], days['2026-12-02']);
+  assert.equal(days['2026-12-01'].almoco, true, 'the input is not changed');
+  const later = L.checkedMeals(frozen['2026-12-01'], [{ ...MENU[0], kcal: 1000 }], MENU);
+  assert.equal(later[0].kcal, 710);
+});
+
+test('customMealId picks the first free id', () => {
+  assert.equal(L.customMealId(new Set()), 'refeicao-1');
+  assert.equal(L.customMealId(new Set(['refeicao-1', 'refeicao-2'])), 'refeicao-3');
+});

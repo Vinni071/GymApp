@@ -19,12 +19,15 @@ Para instalação PWA confiável, os arquivos devem estar hospedados em um site 
 
 O app usa cache offline quando instalado pela web e armazena registros no `localStorage` do navegador. Um link público do GitHub Pages disponibiliza os arquivos do aplicativo para quem souber o endereço; os registros locais não são enviados ao GitHub automaticamente.
 
+## Cardápio editável
+Na aba **Dieta**, toque em **Editar** ao lado de "Seu cardápio" (ou em **Meu perfil > Editar cardápio**). Dá para mudar nome, horário, alimentos, calorias e macros de cada refeição, trocar o ícone, mudar a ordem, adicionar até oito refeições ou remover as que não usa. As alterações são salvas na hora, e o quadro "Total do cardápio" compara a soma com as metas do perfil. Refeições já marcadas guardam os valores do dia em que foram marcadas, então editar o cardápio não muda o histórico. **Restaurar padrão** volta às quatro refeições originais.
+
 ## Backups e privacidade
 Em **Meu perfil > Exportar backup JSON** você salva seu histórico. Para restaurar, use **Importar backup**. Os dados não são sincronizados entre dispositivos e poderão ser perdidos ao limpar dados do navegador ou usar aba anônima. Recomenda-se exportar periodicamente.
 
 ## Como funciona a gamificação
 - Concluir treino: 80 XP (o mesmo treino do mesmo dia não pontua duas vezes).
-- Marcar refeição: 10 XP, e bônus de 15 XP por registrar as quatro.
+- Marcar refeição: 10 XP, e bônus de 15 XP por registrar quatro refeições no mesmo dia (ou todas, se o cardápio tiver menos de quatro).
 - Registrar cardio de 20+ minutos: 15 XP por dia.
 - Atingir a meta de passos: 10 XP por dia.
 - Atingir 2 L de água: 5 XP por dia (valor ajustável).
