@@ -7,7 +7,7 @@ Acompanhe seus treinos, refeições, cardio, hábitos e evolução do peso em um
 ## Funcionalidades
 
 - **Treino de musculação 5 vezes por semana:** Upper A, Lower A, Push, Pull e Lower B. Registro das séries, repetições e cargas.
-- **Plano alimentar:** referência ajustável de 2.450 kcal e 180 g de proteína por dia; quatro refeições sugeridas e registro de alimentos extras.
+- **Plano alimentar:** referência ajustável de 2.450 kcal e 180 g de proteína por dia; quatro refeições sugeridas e registro de alimentos extras, com busca na tabela TACO (offline) e em produtos embalados do Open Food Facts (online, por nome ou código de barras).
 - **Gamificação:** XP por consistência, níveis e conquistas, sem premiar perda rápida de peso.
 - **Progresso:** gráfico de peso, registros de cintura, acompanhamento de cardio, passos e hidratação.
 - **Backup JSON:** exporte e importe os dados quando precisar trocar de dispositivo.
@@ -56,6 +56,7 @@ O app abre sempre pela cópia salva no aparelho e baixa a versão nova em segund
 ## Privacidade
 
 - Os registros pessoais são mantidos no `localStorage` do navegador, **não são enviados ao repositório nem ao GitHub Pages**.
+- A busca de produtos embalados envia ao Open Food Facts só o termo buscado ou o código de barras. A câmera usada para ler o código não grava nem envia imagens; a leitura acontece no aparelho.
 - O aplicativo não tem autenticação nem sincronização entre dispositivos.
 - Se os dados do navegador forem apagados, os registros podem ser perdidos. Faça backups JSON periodicamente.
 - Como o repositório é público, o código e as metas padrão embutidas no app ficam visíveis publicamente; **seus registros pessoais futuros não são publicados automaticamente**.
@@ -84,6 +85,13 @@ Os dados continuam na chave original de armazenamento local. O redesign preserva
 - Banner: [Unsplash](https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e). Arquivo servido localmente; fotografia ilustrativa, sem associação com o aplicativo.
 - Exercícios: [free-exercise-db](https://github.com/yuhonas/free-exercise-db), sob Unlicense. Fontes individuais registradas em `EXERCISE_MEDIA` no `app.js`. Imagens ilustrativas; equipamentos podem variar entre academias.
 
+
+## Tabela de alimentos
+
+O registro de alimentos avulsos busca em duas fontes e preenche calorias e macros para a quantidade informada. Os valores sempre podem ser ajustados antes de salvar.
+
+- **TACO**: Tabela Brasileira de Composição de Alimentos, 4ª edição. NEPA/UNICAMP, Campinas, 2011. Os 597 alimentos ficam em `lib/taco.js` e funcionam offline. A tabela permite a reprodução, total ou parcial, desde que citada a fonte. Os dados foram extraídos do repositório `brolesi/taco` (commit `b800c910dfc9d2e8e6bab45dd42e5b8f5167b466`). Traços ("Tr") viraram 0; valores que a tabela não publica ficam em branco, nunca como 0.
+- **Open Food Facts**: produtos embalados, buscados online por nome ou código de barras ([world.openfoodfacts.org](https://world.openfoodfacts.org/)). Os dados estão sob a licença [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/) e são preenchidos por voluntários, por isso o app pede para conferir com o rótulo. A leitura pela câmera usa a API `BarcodeDetector`, disponível no Chrome para Android; nos outros navegadores, digite os números do código.
 
 ## Animações dos exercícios
 
