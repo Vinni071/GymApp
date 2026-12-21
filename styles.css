@@ -458,3 +458,19 @@ body.nav-compact .mobile-nav.refract{box-shadow:inset 0 0 0 1px rgba(255,255,255
 .food-item.selected>svg{color:var(--accent)}
 .food-note{margin:-4px 0 12px}
 .food-credit{margin-top:12px}
+/* Editable menu (screenMenu) */
+.menu-head-actions{display:flex;align-items:center;gap:10px}
+.menu-total{margin-bottom:22px}
+.menu-macros{grid-template-columns:repeat(4,minmax(0,1fr))}
+.menu-gap{margin-top:5px}
+.menu-line{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:7px}
+.menu-time{padding:9px 11px}
+.menu-foods{resize:vertical;min-height:60px;padding:9px 11px;font:inherit;font-size:13px;line-height:1.45}
+.menu-numbers{grid-template-columns:repeat(4,minmax(0,1fr))}
+.menu-icons{display:flex;flex-wrap:wrap;gap:6px}
+.menu-icons .chip{padding:5px 10px;font-size:10px}
+@media(max-width:700px){
+  .menu-macros,.menu-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu-line{grid-template-columns:minmax(0,1fr) 72px}
+  .menu-foods{font-size:14px}
+}
