@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto85-app-18e1bf1bd8';
+const CACHE_NAME = 'projeto85-app-eec3e83296';
 const OFFLINE_FILES = [
   "./",
   "./app.js",
