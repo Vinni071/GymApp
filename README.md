@@ -7,6 +7,7 @@ Acompanhe seus treinos, refeições, cardio, hábitos e evolução do peso em um
 ## Funcionalidades
 
 - **Treino de musculação 5 vezes por semana:** Upper A, Lower A, Push, Pull e Lower B. Registro das séries, repetições e cargas.
+- **Programa Atleta Híbrido (opcional):** cinco treinos com bi-sets, circuito e HIIT, mais três corridas intervaladas por semana com cronômetro guiado e zonas de frequência cardíaca.
 - **Plano alimentar:** referência ajustável de 2.450 kcal e 180 g de proteína por dia; cardápio editável (quatro refeições sugeridas por padrão, com nome, horário, alimentos e macros ajustáveis) e registro de alimentos extras, com busca na tabela TACO (offline) e em produtos embalados do Open Food Facts (online, por nome ou código de barras).
 - **Gamificação:** XP por consistência, níveis e conquistas, sem premiar perda rápida de peso.
 - **Progresso:** gráfico de peso, registros de cintura, acompanhamento de cardio, passos e hidratação.
@@ -101,7 +102,7 @@ As demonstrações animadas vêm de [hasaneyldrm/exercises-dataset](https://gith
 
 A licença MIT do dataset não cobre as mídias. Consulte `assets/EXERCISES-DATASET-LICENSE.txt` e `assets/EXERCISES-DATASET-NOTICE.md` e os termos da Gym visual.
 
-A prancha usa a demonstração da versão com peso, identificada por uma nota; o plano mantém a prancha sem carga adicional. A elevação pélvica mantém a foto com banco e barra, pois não há GIF equivalente dessa variação no catálogo. As fotos anteriores são preservadas como alternativa caso alguma animação não carregue.
+A prancha usa a demonstração da versão com peso, identificada por uma nota; o plano mantém a prancha sem carga adicional. A elevação pélvica mantém a foto com banco e barra, pois não há GIF equivalente dessa variação no catálogo. O superman não tem demonstração no catálogo; a remada no TRX aparece com argolas e o recuo alternado, com halteres. As fotos anteriores são preservadas como alternativa caso alguma animação não carregue.
 
 ## Animações da interface
 
@@ -110,6 +111,15 @@ A navegação acompanha a direção da troca de aba. Nos treinos, um indicador a
 Ao concluir a última série, uma marca de conclusão aparece no exercício. **Recolher todos** fecha os exercícios em sequência. O registro de refeições, a conclusão do treino e a troca de tema também têm transições curtas.
 
 A camada `motion.js` respeita a preferência do sistema por movimento reduzido. As ações e o salvamento dos registros acontecem imediatamente, sem aguardar a conclusão dos efeitos. O arquivo também faz parte do cache offline do PWA.
+
+## Programas prontos
+
+`lib/programs.js` guarda os programas prontos. Hoje há um, o **Atleta Híbrido**, ativado em **Editar plano de treino → Programas prontos**. O plano anterior fica guardado em `db.plan.previous` e volta com **Voltar ao meu plano**; o histórico não muda.
+
+- **Blocos** (`blocks` no treino): `biset`, `dropset` (série pesada seguida da leve) e `circuit`. Ao marcar uma série, o app abre o próximo exercício do bloco e só inicia o descanso no fim da volta. Se uma edição do plano separar os exercícios, o bloco deixa de existir e eles voltam a ser séries comuns.
+- **Cronômetro de intervalos** (`interval-timer.js`): usado nas corridas e no HIIT. Conta pelo relógio, então recupera o tempo se a aba ficar parada ou for recarregada. No HIIT, marca as séries sozinho.
+- **Corridas** (`db.runs`): ficam separadas da musculação. Uma corrida concluída soma seus minutos ao cardio do dia.
+- **Zonas:** calculadas pela FCmáx informada ou pela estimativa 220 − idade.
 
 ## Pular um treino de pernas
 

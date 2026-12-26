@@ -5,7 +5,7 @@
   let timer = null;      // { end, total, label, tick }
   let host = null;
   let wakeLock = null;
-  let wantWake = false;
+  const wakeReasons = new Set();   // who needs the screen on: 'workout', 'interval'
   let audio = null;
   // The running timer is saved, so closing or reloading the app resumes the countdown.
   const STORE = 'projeto85_rest';
@@ -71,35 +71,40 @@
     host.querySelector('.rest-notify').hidden = !canNotify() || Notification.permission !== 'default';
   }
 
-  // Short double beep through Web Audio; silently skipped when audio is unavailable.
-  function beep() {
+  // Browsers only allow sound after a tap: call this from one, so later beeps can play.
+  function unlockAudio() {
+    try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.()?.catch?.(() => {}); } catch (_) {}
+  }
+
+  // Tones [offset, frequency, duration] through Web Audio, a short double beep by default;
+  // silently skipped when audio is unavailable.
+  function beep(tones = [[0, 880, 0.18], [0.22, 880, 0.18]]) {
     try {
-      audio ??= new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.22].forEach(offset => {
+      unlockAudio();
+      tones.forEach(([offset, frequency, duration]) => {
         const osc = audio.createOscillator(), gain = audio.createGain();
-        osc.frequency.value = 880;
+        osc.frequency.value = frequency;
         gain.gain.setValueAtTime(0.0001, audio.currentTime + offset);
         gain.gain.exponentialRampToValueAtTime(0.25, audio.currentTime + offset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + offset + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + offset + duration);
         osc.connect(gain).connect(audio.destination);
         osc.start(audio.currentTime + offset);
-        osc.stop(audio.currentTime + offset + 0.2);
+        osc.stop(audio.currentTime + offset + duration + 0.02);
       });
     } catch (_) {}
   }
 
   // With the app in the background the beep is not heard: show a system notification instead.
-  function notify(label) {
+  function notify(title, body, tag) {
     if (!canNotify() || Notification.permission !== 'granted' || document.visibilityState === 'visible') return;
-    navigator.serviceWorker.ready.then(reg => reg.showNotification('Descanso encerrado', {
-      body: `${label.replace(/^Descanso · /, '')}: hora da próxima série.`,
-      tag: 'rest-timer', renotify: true, icon: 'icon-192-v2.png', badge: 'icon-192-v2.png', vibrate: [220, 120, 220]
+    navigator.serviceWorker.ready.then(reg => reg.showNotification(title, {
+      body, tag, renotify: true, icon: 'icon-192-v2.png', badge: 'icon-192-v2.png', vibrate: [220, 120, 220]
     })).catch(() => {});
   }
 
   function finish() {
     const label = timer?.label || 'Descanso';
-    notify(label);
+    notify('Descanso encerrado', `${label.replace(/^Descanso · /, '')}: hora da próxima série.`, 'rest-timer');
     stop();
     navigator.vibrate?.([220, 120, 220]);
     beep();
@@ -109,7 +114,7 @@
   function start(seconds, label = 'Descanso', end = Date.now() + seconds * 1000) {
     ensureHost();
     // Unlock audio during the user's tap, so the end beep can play later.
-    try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch (_) {}
+    unlockAudio();
     clearInterval(timer?.tick);
     timer = { end, total: seconds * 1000, label };
     save();
@@ -143,11 +148,11 @@
 
   // Keep the screen on while a workout is open; the browser drops the lock when hidden.
   async function acquire() {
-    if (!wantWake || wakeLock || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+    if (!wakeReasons.size || wakeLock || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
     try {
       wakeLock = await navigator.wakeLock.request('screen');
       wakeLock.addEventListener('release', () => { wakeLock = null; });
-      if (!wantWake) release();
+      if (!wakeReasons.size) release();
     } catch (_) { wakeLock = null; }
   }
 
@@ -157,9 +162,9 @@
     lock?.release().catch(() => {});
   }
 
-  function keepAwake(active) {
-    wantWake = !!active;
-    if (wantWake) acquire(); else release();
+  function keepAwake(active, reason = 'workout') {
+    if (active) wakeReasons.add(reason); else wakeReasons.delete(reason);
+    if (wakeReasons.size) acquire(); else release();
   }
 
   // Resume a countdown saved before the app was closed; one that ended meanwhile is dropped.
@@ -177,7 +182,8 @@
   });
 
   window.WorkoutTools = {
-    startRest: start, stopRest: stop, keepAwake,
+    startRest: start, stopRest: stop, keepAwake, beep, unlockAudio, notify,
+    get canNotify() { return canNotify(); },
     get resting() { return !!timer; },
     get awake() { return !!wakeLock; }
   };
