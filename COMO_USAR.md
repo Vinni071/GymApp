@@ -19,6 +19,13 @@ Para instalação PWA confiável, os arquivos devem estar hospedados em um site 
 
 O app usa cache offline quando instalado pela web e armazena registros no `localStorage` do navegador. Um link público do GitHub Pages disponibiliza os arquivos do aplicativo para quem souber o endereço; os registros locais não são enviados ao GitHub automaticamente.
 
+## Programa Atleta Híbrido
+1. Abra **Perfil → Editar plano de treino**, desça até **Programas prontos** e toque em **Usar programa**. Seu plano atual fica guardado.
+2. Nos bi-sets e circuitos, marque a série: o app abre o próximo exercício e só conta o descanso no fim da volta.
+3. No Treino D (HIIT), toque em **Iniciar guiado**: o cronômetro troca de exercício a cada 20 s e marca as séries.
+4. Terça, quinta e sábado têm corrida. Toque em **Iniciar corrida** e deixe a tela ligada para ouvir os avisos.
+5. Em **Ajustar**, no cartão da corrida, informe sua idade ou sua FCmáx para as zonas ficarem certas.
+
 ## Cardápio editável
 Na aba **Dieta**, toque em **Editar** ao lado de "Seu cardápio" (ou em **Meu perfil > Editar cardápio**). Dá para mudar nome, horário, alimentos, calorias e macros de cada refeição, trocar o ícone, mudar a ordem, adicionar até oito refeições ou remover as que não usa. As alterações são salvas na hora, e o quadro "Total do cardápio" compara a soma com as metas do perfil. Refeições já marcadas guardam os valores do dia em que foram marcadas, então editar o cardápio não muda o histórico. **Restaurar padrão** volta às quatro refeições originais.
 
