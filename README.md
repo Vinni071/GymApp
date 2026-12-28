@@ -58,6 +58,7 @@ O app abre sempre pela cópia salva no aparelho e baixa a versão nova em segund
 
 - Os registros pessoais são mantidos no `localStorage` do navegador, **não são enviados ao repositório nem ao GitHub Pages**.
 - A busca de produtos embalados envia ao Open Food Facts só o termo buscado ou o código de barras. A câmera usada para ler o código não grava nem envia imagens; a leitura acontece no aparelho.
+- O controle do Spotify é opcional. Depois de conectado, o app envia ao Spotify só os comandos do player e lê o que está tocando, com o Início aberto. O acesso fica neste navegador (`projeto85_spotify`) e não entra no backup JSON.
 - O aplicativo não tem autenticação nem sincronização entre dispositivos.
 - Se os dados do navegador forem apagados, os registros podem ser perdidos. Faça backups JSON periodicamente.
 - Como o repositório é público, o código e as metas padrão embutidas no app ficam visíveis publicamente; **seus registros pessoais futuros não são publicados automaticamente**.
@@ -120,6 +121,15 @@ A camada `motion.js` respeita a preferência do sistema por movimento reduzido. 
 - **Cronômetro de intervalos** (`interval-timer.js`): usado nas corridas e no HIIT. Conta pelo relógio, então recupera o tempo se a aba ficar parada ou for recarregada. No HIIT, marca as séries sozinho.
 - **Corridas** (`db.runs`): ficam separadas da musculação. Uma corrida concluída soma seus minutos ao cardio do dia.
 - **Zonas:** calculadas pela FCmáx informada ou pela estimativa 220 − idade.
+
+## Controle do Spotify
+
+O cartão do Spotify no Início abre o Spotify e, depois de conectado, mostra a música atual com os botões anterior, tocar/pausar e próxima (`spotify.js` e `lib/spotify.js`). Ele usa a Web API com login PKCE, sem servidor e sem chave secreta.
+
+- Exige conta **Premium** e um **Client ID** criado em [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), com **Web API** marcada e o endereço do app em **Redirect URI**, por exemplo `https://vinni071.github.io/GymApp/`. O endereço precisa ser idêntico, com a barra no fim.
+- Controla o aparelho em que o Spotify está ativo. Sem nenhum ativo, **Tocar** usa o único disponível; se houver mais de um, é preciso abrir o Spotify e escolher.
+- O Spotify não avisa quando a música muda: o app consulta a cada 10 s, só com o Início visível.
+- Para testar localmente, use `http://127.0.0.1:8000/`; o Spotify não aceita `localhost`.
 
 ## Pular um treino de pernas
 
