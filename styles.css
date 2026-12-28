@@ -546,3 +546,7 @@ body.has-interval{overflow:hidden}
 .interval-actions [data-interval="pause"]{grid-column:1/-1;min-height:54px;font-size:16px}
 .interval-hint{font-size:11px;color:var(--muted);line-height:1.5}
 @media(max-width:700px){.program-row{flex-direction:column;align-items:stretch}}
+
+/* Profile: head actions */
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){.profile-actions{display:grid}}
