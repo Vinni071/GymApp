@@ -12,6 +12,7 @@ Acompanhe seus treinos, refeições, cardio, hábitos e evolução do peso em um
 - **Gamificação:** XP por consistência, níveis e conquistas, sem premiar perda rápida de peso.
 - **Progresso:** gráfico de peso, registros de cintura, acompanhamento de cardio, passos e hidratação.
 - **Backup JSON:** exporte e importe os dados quando precisar trocar de dispositivo.
+- **Compartilhar:** o botão no topo do Perfil envia o link do app pelo menu do celular, ou copia o link onde não há esse menu. Nenhum registro pessoal vai junto.
 - **Uso offline:** service worker mantém a interface disponível após o primeiro carregamento em HTTPS.
 
 > **Aviso:** os valores calóricos e as metas são referências iniciais, não orientação médica individualizada. Adapte-os com profissionais de saúde conforme sua evolução.

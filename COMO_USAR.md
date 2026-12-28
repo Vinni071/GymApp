@@ -32,6 +32,9 @@ Precisa de conta Premium. No **Início**, toque em **Controlar** no cartão do S
 ## Cardápio editável
 Na aba **Dieta**, toque em **Editar** ao lado de "Seu cardápio" (ou em **Meu perfil > Editar cardápio**). Dá para mudar nome, horário, alimentos, calorias e macros de cada refeição, trocar o ícone, mudar a ordem, adicionar até oito refeições ou remover as que não usa. As alterações são salvas na hora, e o quadro "Total do cardápio" compara a soma com as metas do perfil. Refeições já marcadas guardam os valores do dia em que foram marcadas, então editar o cardápio não muda o histórico. **Restaurar padrão** volta às quatro refeições originais.
 
+## Compartilhar com amigos
+Em **Perfil**, toque em **Compartilhar app** e escolha a conversa. Só o link é enviado: cada pessoa começa com os próprios registros, no próprio aparelho.
+
 ## Backups e privacidade
 Em **Meu perfil > Exportar backup JSON** você salva seu histórico. Para restaurar, use **Importar backup**. Os dados não são sincronizados entre dispositivos e poderão ser perdidos ao limpar dados do navegador ou usar aba anônima. Recomenda-se exportar periodicamente.
 
