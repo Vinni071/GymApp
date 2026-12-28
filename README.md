@@ -129,7 +129,7 @@ O cartão do Spotify no Início abre o Spotify e, depois de conectado, mostra a 
 - Exige conta **Premium** e um **Client ID** criado em [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), com **Web API** marcada e o endereço do app em **Redirect URI**, por exemplo `https://vinni071.github.io/GymApp/`. O endereço precisa ser idêntico, com a barra no fim.
 - Controla o aparelho em que o Spotify está ativo. Sem nenhum ativo, **Tocar** usa o único disponível; se houver mais de um, é preciso abrir o Spotify e escolher.
 - O Spotify não avisa quando a música muda: o app consulta a cada 10 s, só com o Início visível.
-- Para testar localmente, use `http://127.0.0.1:8080/`; o Spotify não aceita `localhost`.
+- Para testar localmente, use `http://127.0.0.1:8000/`; o Spotify não aceita `localhost`.
 
 ## Pular um treino de pernas
 
