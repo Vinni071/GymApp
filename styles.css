@@ -474,10 +474,24 @@ body.nav-compact .mobile-nav.refract{box-shadow:inset 0 0 0 1px rgba(255,255,255
   .menu-line{grid-template-columns:minmax(0,1fr) 72px}
   .menu-foods{font-size:14px}
 }
-/* Home: shortcut to Spotify */
-.spotify-card{text-decoration:none;color:inherit}
+/* Home: Spotify shortcut and player controls */
 .spotify-card{margin-bottom:26px}
 .spotify-logo{flex-shrink:0}
+.spotify-link{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.spotify-card .btn{flex-shrink:0}
+.spotify-card .routine-info p{display:flex;align-items:center;gap:5px;margin:3px 0 0}
+.spotify-card .routine-info :is(h3,p span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-card .routine-info .spotify-note span{white-space:normal}
+.spotify-cover{flex-shrink:0;border-radius:4px;object-fit:contain}
+.spotify-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.spotify-controls .circle-btn{width:38px;height:38px;color:inherit}
+.spotify-controls .circle-btn:disabled{opacity:.35}
+.spotify-controls .spotify-main{width:44px;height:44px;border-color:transparent;background:var(--lime);color:var(--bg)}
+[data-theme="dark"] .spotify-controls .spotify-main{background:var(--lime);color:var(--bg)}
+.spotify-steps{margin:0 0 16px;padding-left:18px;display:grid;gap:9px;font-size:12px;line-height:1.55;color:var(--muted)}
+.spotify-steps :is(b,a){color:var(--text)}
+.spotify-uri{display:flex;align-items:center;gap:8px;margin-top:6px}
+.spotify-uri code{flex:1;min-width:0;padding:8px 10px;border-radius:10px;background:var(--panel2);color:var(--text);font-size:11px;overflow-wrap:anywhere;user-select:all}
 /* Programs: bi-sets, circuits and interval runs */
 .ex-block{display:grid;gap:10px;margin-bottom:12px;padding:12px;border:1px solid var(--stroke2);border-radius:24px;background:var(--panel2)}
 .ex-block:not(:has(.exercise:not([hidden]))){display:none}

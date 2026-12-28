@@ -26,6 +26,9 @@ O app usa cache offline quando instalado pela web e armazena registros no `local
 4. Terça, quinta e sábado têm corrida. Toque em **Iniciar corrida** e deixe a tela ligada para ouvir os avisos.
 5. Em **Ajustar**, no cartão da corrida, informe sua idade ou sua FCmáx para as zonas ficarem certas.
 
+## Controlar o Spotify
+Precisa de conta Premium. No **Início**, toque em **Controlar** no cartão do Spotify e siga os quatro passos da tela; é uma vez só. Depois, comece uma música no Spotify e use os botões anterior, tocar/pausar e próxima no próprio cartão. Para desconectar: **Perfil → Controle do Spotify**.
+
 ## Cardápio editável
 Na aba **Dieta**, toque em **Editar** ao lado de "Seu cardápio" (ou em **Meu perfil > Editar cardápio**). Dá para mudar nome, horário, alimentos, calorias e macros de cada refeição, trocar o ícone, mudar a ordem, adicionar até oito refeições ou remover as que não usa. As alterações são salvas na hora, e o quadro "Total do cardápio" compara a soma com as metas do perfil. Refeições já marcadas guardam os valores do dia em que foram marcadas, então editar o cardápio não muda o histórico. **Restaurar padrão** volta às quatro refeições originais.
 
