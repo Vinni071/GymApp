@@ -549,4 +549,5 @@ body.has-interval{overflow:hidden}
 
 /* Profile: head actions */
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:700px){.profile-actions{display:grid}}
+.profile-actions .btn{white-space:nowrap}
+@media(max-width:700px){.profile-actions{display:grid;flex-shrink:0}}
