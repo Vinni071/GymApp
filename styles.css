@@ -551,3 +551,27 @@ body.has-interval{overflow:hidden}
 .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
 .profile-actions .btn{white-space:nowrap}
 @media(max-width:700px){.profile-actions{display:grid;flex-shrink:0}}
+
+/* Hydration (diet tab) and level titles (profile) */
+.water-note{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.water-note.late{color:var(--accent-text)}
+.water-panel .progressbar>div{background:var(--blue)}
+.water-add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.water-add .btn{display:grid;gap:2px;justify-items:center;padding:10px 6px;border-radius:16px}
+.water-add span{display:flex;align-items:center;gap:5px}
+.water-add svg{color:var(--blue)}
+.water-add small{font-size:10px;font-weight:500;color:var(--muted)}
+.water-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:12px}
+.water-slot{display:grid;justify-items:center;gap:2px;min-height:46px;align-content:center;padding:6px 4px;border:1px solid var(--stroke);border-radius:13px;background:var(--panel);color:var(--text);font-size:12px}
+.water-slot small{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--muted)}
+.water-slot[data-state="done"]{border-color:transparent;background:color-mix(in srgb,var(--blue) 18%,var(--panel));opacity:1}
+.water-slot[data-state="late"]{border-color:var(--accent);background:var(--accent-soft)}
+.water-slot[data-state="late"] small{color:var(--accent-text)}
+.water-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.title-next{gap:12px;margin-top:14px}
+.title-next b{color:var(--text)}
+.title-next .btn{flex-shrink:0}
+.title-list{list-style:none;margin:0;padding:0;max-height:min(420px,55vh);overflow:auto}
+.title-list li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:42px;padding:8px 2px;border-top:1px solid var(--stroke);font-size:13px}
+.title-list li>.num{font-size:11px;color:var(--muted)}
+.title-list .locked b{font-weight:500;color:var(--muted)}

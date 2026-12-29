@@ -9,7 +9,8 @@ Acompanhe seus treinos, refeições, cardio, hábitos e evolução do peso em um
 - **Treino de musculação 5 vezes por semana:** Upper A, Lower A, Push, Pull e Lower B. Registro das séries, repetições e cargas.
 - **Programa Atleta Híbrido (opcional):** cinco treinos com bi-sets, circuito e HIIT, mais três corridas intervaladas por semana com cronômetro guiado e zonas de frequência cardíaca.
 - **Plano alimentar:** referência ajustável de 2.450 kcal e 180 g de proteína por dia; cardápio editável (quatro refeições sugeridas por padrão, com nome, horário, alimentos e macros ajustáveis) e registro de alimentos extras, com busca na tabela TACO (offline) e em produtos embalados do Open Food Facts (online, por nome ou código de barras).
-- **Gamificação:** XP por consistência, níveis e conquistas, sem premiar perda rápida de peso.
+- **Hidratação:** marcador de água na Dieta, com meta e horários ajustáveis (`lib/hydration.js`). Usa o mesmo valor de água do registro de atividade.
+- **Gamificação:** XP por consistência, níveis, um título novo a cada 5 níveis e conquistas, sem premiar perda rápida de peso.
 - **Progresso:** gráfico de peso, registros de cintura, acompanhamento de cardio, passos e hidratação.
 - **Backup JSON:** exporte e importe os dados quando precisar trocar de dispositivo.
 - **Compartilhar:** o botão no topo do Perfil envia o link do app pelo menu do celular, ou copia o link onde não há esse menu. Nenhum registro pessoal vai junto.
