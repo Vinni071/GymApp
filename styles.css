@@ -575,3 +575,13 @@ body.has-interval{overflow:hidden}
 .title-list li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:42px;padding:8px 2px;border-top:1px solid var(--stroke);font-size:13px}
 .title-list li>.num{font-size:11px;color:var(--muted)}
 .title-list .locked b{font-weight:500;color:var(--muted)}
+
+/* Top bar on phones: three buttons and the level leave little room for the greeting */
+@media(max-width:480px){
+.top-extra{display:none}
+.topbar{gap:8px}
+.top-right{gap:6px;flex-shrink:0}
+.top-user,.top-user>div{min-width:0}
+.greeting{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.top-date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}

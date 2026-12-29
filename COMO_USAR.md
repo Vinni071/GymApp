@@ -36,7 +36,7 @@ Na aba **Dieta**, toque em **Editar** ao lado de "Seu cardápio" (ou em **Meu pe
 Na aba **Dieta**, toque em **Copo**, **Caneca** ou **Garrafa** a cada vez que beber água; **Desfazer** remove o último registro. Os horários mostram quanto já deveria ter bebido até ali: toque em um deles para marcar o total. Em **Rotina**, ajuste a meta, o primeiro e o último horário e o intervalo. O app mostra se você está em dia quando está aberto; ele não envia lembretes com o app fechado.
 
 ## Compartilhar com amigos
-Em **Perfil**, toque em **Compartilhar app** e escolha a conversa. Só o link é enviado: cada pessoa começa com os próprios registros, no próprio aparelho.
+Toque no ícone de compartilhar, no topo de qualquer aba, ou em **Compartilhar app**, no **Perfil**, e escolha a conversa. Só o link é enviado: cada pessoa começa com os próprios registros, no próprio aparelho.
 
 ## Backups e privacidade
 Em **Meu perfil > Exportar backup JSON** você salva seu histórico. Para restaurar, use **Importar backup**. Os dados não são sincronizados entre dispositivos e poderão ser perdidos ao limpar dados do navegador ou usar aba anônima. Recomenda-se exportar periodicamente.
