@@ -32,6 +32,9 @@ Precisa de conta Premium. No **Início**, toque em **Controlar** no cartão do S
 ## Cardápio editável
 Na aba **Dieta**, toque em **Editar** ao lado de "Seu cardápio" (ou em **Meu perfil > Editar cardápio**). Dá para mudar nome, horário, alimentos, calorias e macros de cada refeição, trocar o ícone, mudar a ordem, adicionar até oito refeições ou remover as que não usa. As alterações são salvas na hora, e o quadro "Total do cardápio" compara a soma com as metas do perfil. Refeições já marcadas guardam os valores do dia em que foram marcadas, então editar o cardápio não muda o histórico. **Restaurar padrão** volta às quatro refeições originais.
 
+## Hidratação
+Na aba **Dieta**, toque em **Copo**, **Caneca** ou **Garrafa** a cada vez que beber água; **Desfazer** remove o último registro. Os horários mostram quanto já deveria ter bebido até ali: toque em um deles para marcar o total. Em **Rotina**, ajuste a meta, o primeiro e o último horário e o intervalo. O app mostra se você está em dia quando está aberto; ele não envia lembretes com o app fechado.
+
 ## Compartilhar com amigos
 Em **Perfil**, toque em **Compartilhar app** e escolha a conversa. Só o link é enviado: cada pessoa começa com os próprios registros, no próprio aparelho.
 
@@ -43,9 +46,9 @@ Em **Meu perfil > Exportar backup JSON** você salva seu histórico. Para restau
 - Marcar refeição: 10 XP, e bônus de 15 XP por registrar quatro refeições no mesmo dia (ou todas, se o cardápio tiver menos de quatro).
 - Registrar cardio de 20+ minutos: 15 XP por dia.
 - Atingir a meta de passos: 10 XP por dia.
-- Atingir 2 L de água: 5 XP por dia (valor ajustável).
+- Atingir a meta de água: 5 XP por dia. A meta começa em 2 L e muda em **Dieta → Hidratação → Rotina**; dias passados mantêm a meta que tinham.
 - Pesagens adicionadas: 10 XP por registro, sem premiar o peso perdido.
-- A cada 250 XP: novo nível. Há oito conquistas desbloqueáveis.
+- A cada 250 XP: novo nível. A cada 5 níveis, até o 100, um título novo; veja em **Perfil → Ver títulos**. Há oito conquistas desbloqueáveis.
 
 ## Cuidados
 As calorias e os macros por refeição são estimativas ilustrativas, não cálculos clínicos. Marque uma refeição apenas se realmente a consumiu. As metas de calorias e peso são referências a ajustar conforme resultados reais e acompanhamento profissional. Evite acelerar o emagrecimento às custas de sua saúde.
